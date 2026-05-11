@@ -2,7 +2,7 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-COPY package.json server.js index.html styles.css script.js scott_capital.jpg ./
+COPY package.json server.js index.html styles.css script.js scott_capital.jpg favicon.svg ./
 
 EXPOSE 3000
 
