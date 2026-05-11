@@ -1,0 +1,390 @@
+param(
+  [string]$DomainName = "scottcapital.tech",
+  [string]$Region = "us-east-1"
+)
+
+$ErrorActionPreference = "Stop"
+
+function Write-Step($Message) {
+  Write-Host ""
+  Write-Host "==> $Message" -ForegroundColor Cyan
+}
+
+function ConvertFrom-AwsJson($Json) {
+  if ([string]::IsNullOrWhiteSpace($Json)) {
+    return $null
+  }
+  return $Json | ConvertFrom-Json
+}
+
+function Test-AwsValue($Value) {
+  return -not [string]::IsNullOrWhiteSpace($Value) -and $Value -ne "None" -and $Value -ne "null"
+}
+
+$ProjectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
+Set-Location $ProjectRoot
+
+$Account = ConvertFrom-AwsJson (aws sts get-caller-identity)
+$AccountId = $Account.Account
+$BucketName = "scottcapital-tech-site-$AccountId"
+$RoleName = "scottcapital-quotes-lambda-role"
+$FunctionName = "scottcapital-quotes-api"
+$OacName = "scottcapital-tech-oac"
+$DistributionComment = "Scott Capital production site"
+$WwwDomain = "www.$DomainName"
+$OutputPath = Join-Path $ProjectRoot "aws-deploy-output.json"
+
+Write-Step "Ensuring S3 bucket $BucketName"
+$BucketExists = $true
+try {
+  aws s3api head-bucket --bucket $BucketName *> $null
+} catch {
+  $BucketExists = $false
+}
+
+if (-not $BucketExists) {
+  if ($Region -eq "us-east-1") {
+    aws s3api create-bucket --bucket $BucketName --region $Region | Out-Null
+  } else {
+    aws s3api create-bucket --bucket $BucketName --region $Region --create-bucket-configuration LocationConstraint=$Region | Out-Null
+  }
+}
+
+aws s3api put-public-access-block `
+  --bucket $BucketName `
+  --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true | Out-Null
+
+Write-Step "Uploading static site assets"
+aws s3 cp .\index.html "s3://$BucketName/index.html" --content-type "text/html; charset=utf-8" --cache-control "no-store" | Out-Null
+aws s3 cp .\styles.css "s3://$BucketName/styles.css" --content-type "text/css; charset=utf-8" --cache-control "public,max-age=3600" | Out-Null
+aws s3 cp .\script.js "s3://$BucketName/script.js" --content-type "text/javascript; charset=utf-8" --cache-control "public,max-age=3600" | Out-Null
+aws s3 cp .\scott_capital.jpg "s3://$BucketName/scott_capital.jpg" --content-type "image/jpeg" --cache-control "public,max-age=86400" | Out-Null
+
+Write-Step "Ensuring Lambda execution role"
+$RoleArn = $null
+try {
+  $Role = ConvertFrom-AwsJson (aws iam get-role --role-name $RoleName)
+  $RoleArn = $Role.Role.Arn
+} catch {
+  $AssumeRolePath = Join-Path $env:TEMP "scottcapital-lambda-trust.json"
+  @"
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "lambda.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+"@ | Set-Content -LiteralPath $AssumeRolePath -Encoding utf8
+
+  $Role = ConvertFrom-AwsJson (aws iam create-role --role-name $RoleName --assume-role-policy-document "file://$AssumeRolePath")
+  $RoleArn = $Role.Role.Arn
+  aws iam attach-role-policy --role-name $RoleName --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole | Out-Null
+  Start-Sleep -Seconds 12
+}
+
+Write-Step "Packaging and deploying Lambda quote API"
+$ZipPath = Join-Path $env:TEMP "scottcapital-quotes.zip"
+if (Test-Path $ZipPath) {
+  Remove-Item -LiteralPath $ZipPath -Force
+}
+Compress-Archive -Path .\lambda\index.mjs -DestinationPath $ZipPath -Force
+
+$FunctionExists = $true
+try {
+  aws lambda get-function --function-name $FunctionName --region $Region *> $null
+} catch {
+  $FunctionExists = $false
+}
+
+if ($FunctionExists) {
+  aws lambda update-function-code --function-name $FunctionName --zip-file "fileb://$ZipPath" --region $Region | Out-Null
+  aws lambda update-function-configuration --function-name $FunctionName --runtime nodejs20.x --handler index.handler --timeout 10 --memory-size 256 --region $Region | Out-Null
+} else {
+  aws lambda create-function `
+    --function-name $FunctionName `
+    --runtime nodejs20.x `
+    --role $RoleArn `
+    --handler index.handler `
+    --zip-file "fileb://$ZipPath" `
+    --timeout 10 `
+    --memory-size 256 `
+    --architectures arm64 `
+    --region $Region | Out-Null
+}
+
+aws lambda wait function-updated --function-name $FunctionName --region $Region
+
+$FunctionUrl = $null
+try {
+  $UrlConfig = ConvertFrom-AwsJson (aws lambda get-function-url-config --function-name $FunctionName --region $Region)
+  $FunctionUrl = $UrlConfig.FunctionUrl
+} catch {
+  $UrlConfig = ConvertFrom-AwsJson (aws lambda create-function-url-config --function-name $FunctionName --auth-type NONE --cors AllowOrigins="*",AllowMethods="GET","OPTIONS" --region $Region)
+  $FunctionUrl = $UrlConfig.FunctionUrl
+}
+
+try {
+  aws lambda add-permission `
+    --function-name $FunctionName `
+    --statement-id AllowFunctionUrlInvoke `
+    --action lambda:InvokeFunctionUrl `
+    --principal "*" `
+    --function-url-auth-type NONE `
+    --region $Region | Out-Null
+} catch {
+  Write-Host "Lambda Function URL permission already exists or is not required." -ForegroundColor DarkYellow
+}
+
+$FunctionUrlDomain = ([uri]$FunctionUrl).Host
+
+Write-Step "Ensuring CloudFront origin access control"
+$OacId = aws cloudfront list-origin-access-controls --query "OriginAccessControlList.Items[?Name=='$OacName'].Id | [0]" --output text
+if (-not (Test-AwsValue $OacId)) {
+  $OacConfigPath = Join-Path $env:TEMP "scottcapital-oac.json"
+  @"
+{
+  "Name": "$OacName",
+  "Description": "Scott Capital S3 origin access",
+  "SigningProtocol": "sigv4",
+  "SigningBehavior": "always",
+  "OriginAccessControlOriginType": "s3"
+}
+"@ | Set-Content -LiteralPath $OacConfigPath -Encoding utf8
+  $Oac = ConvertFrom-AwsJson (aws cloudfront create-origin-access-control --origin-access-control-config "file://$OacConfigPath")
+  $OacId = $Oac.OriginAccessControl.Id
+}
+
+Write-Step "Ensuring CloudFront distribution"
+$ExistingDistribution = ConvertFrom-AwsJson (aws cloudfront list-distributions --query "DistributionList.Items[?Comment=='$DistributionComment'] | [0]" --output json)
+
+if ($ExistingDistribution) {
+  $DistributionId = $ExistingDistribution.Id
+  $CloudFrontDomain = $ExistingDistribution.DomainName
+} else {
+  $DistributionConfigPath = Join-Path $env:TEMP "scottcapital-cloudfront.json"
+  $CallerReference = "scottcapital-$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
+  @"
+{
+  "CallerReference": "$CallerReference",
+  "Comment": "$DistributionComment",
+  "Enabled": true,
+  "DefaultRootObject": "index.html",
+  "PriceClass": "PriceClass_100",
+  "HttpVersion": "http2",
+  "IsIPV6Enabled": true,
+  "Origins": {
+    "Quantity": 2,
+    "Items": [
+      {
+        "Id": "s3-origin",
+        "DomainName": "$BucketName.s3.$Region.amazonaws.com",
+        "OriginAccessControlId": "$OacId",
+        "S3OriginConfig": {
+          "OriginAccessIdentity": ""
+        }
+      },
+      {
+        "Id": "lambda-quotes-origin",
+        "DomainName": "$FunctionUrlDomain",
+        "CustomOriginConfig": {
+          "HTTPPort": 80,
+          "HTTPSPort": 443,
+          "OriginProtocolPolicy": "https-only",
+          "OriginSslProtocols": {
+            "Quantity": 1,
+            "Items": ["TLSv1.2"]
+          },
+          "OriginReadTimeout": 30,
+          "OriginKeepaliveTimeout": 5
+        }
+      }
+    ]
+  },
+  "DefaultCacheBehavior": {
+    "TargetOriginId": "s3-origin",
+    "ViewerProtocolPolicy": "redirect-to-https",
+    "AllowedMethods": {
+      "Quantity": 2,
+      "Items": ["GET", "HEAD"],
+      "CachedMethods": {
+        "Quantity": 2,
+        "Items": ["GET", "HEAD"]
+      }
+    },
+    "Compress": true,
+    "CachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6",
+    "TrustedSigners": {
+      "Enabled": false,
+      "Quantity": 0
+    },
+    "TrustedKeyGroups": {
+      "Enabled": false,
+      "Quantity": 0
+    }
+  },
+  "OrderedCacheBehaviors": {
+    "Quantity": 1,
+    "Items": [
+      {
+        "PathPattern": "/api/*",
+        "TargetOriginId": "lambda-quotes-origin",
+        "ViewerProtocolPolicy": "redirect-to-https",
+        "AllowedMethods": {
+          "Quantity": 3,
+          "Items": ["GET", "HEAD", "OPTIONS"],
+          "CachedMethods": {
+            "Quantity": 2,
+            "Items": ["GET", "HEAD"]
+          }
+        },
+        "Compress": true,
+        "CachePolicyId": "4135ea2d-6df8-44a3-9df3-4b5a84be39ad",
+        "OriginRequestPolicyId": "b689b0a8-53d0-40ab-baf2-68738e2966ac",
+        "TrustedSigners": {
+          "Enabled": false,
+          "Quantity": 0
+        },
+        "TrustedKeyGroups": {
+          "Enabled": false,
+          "Quantity": 0
+        }
+      }
+    ]
+  },
+  "CustomErrorResponses": {
+    "Quantity": 2,
+    "Items": [
+      {
+        "ErrorCode": 403,
+        "ResponsePagePath": "/index.html",
+        "ResponseCode": "200",
+        "ErrorCachingMinTTL": 10
+      },
+      {
+        "ErrorCode": 404,
+        "ResponsePagePath": "/index.html",
+        "ResponseCode": "200",
+        "ErrorCachingMinTTL": 10
+      }
+    ]
+  },
+  "Restrictions": {
+    "GeoRestriction": {
+      "RestrictionType": "none",
+      "Quantity": 0
+    }
+  },
+  "ViewerCertificate": {
+    "CloudFrontDefaultCertificate": true
+  }
+}
+"@ | Set-Content -LiteralPath $DistributionConfigPath -Encoding utf8
+
+  $Distribution = ConvertFrom-AwsJson (aws cloudfront create-distribution --distribution-config "file://$DistributionConfigPath")
+  $DistributionId = $Distribution.Distribution.Id
+  $CloudFrontDomain = $Distribution.Distribution.DomainName
+}
+
+Write-Step "Granting CloudFront read access to S3"
+$BucketPolicyPath = Join-Path $env:TEMP "scottcapital-bucket-policy.json"
+@"
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowCloudFrontServicePrincipalReadOnly",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "cloudfront.amazonaws.com"
+      },
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::$BucketName/*",
+      "Condition": {
+        "StringEquals": {
+          "AWS:SourceArn": "arn:aws:cloudfront::$AccountId:distribution/$DistributionId"
+        }
+      }
+    }
+  ]
+}
+"@ | Set-Content -LiteralPath $BucketPolicyPath -Encoding utf8
+aws s3api put-bucket-policy --bucket $BucketName --policy "file://$BucketPolicyPath" | Out-Null
+
+try {
+  aws cloudfront create-invalidation --distribution-id $DistributionId --paths "/*" | Out-Null
+} catch {
+  Write-Host "CloudFront invalidation skipped." -ForegroundColor DarkYellow
+}
+
+Write-Step "Preparing Route 53 hosted zone and ACM certificate"
+$HostedZone = ConvertFrom-AwsJson (aws route53 list-hosted-zones-by-name --dns-name $DomainName --max-items 1 --query "HostedZones[?Name=='$DomainName.'] | [0]" --output json)
+if (-not $HostedZone) {
+  $HostedZone = ConvertFrom-AwsJson (aws route53 create-hosted-zone --name $DomainName --caller-reference "scottcapital-$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())")
+  $HostedZoneId = $HostedZone.HostedZone.Id
+} else {
+  $HostedZoneId = $HostedZone.Id
+}
+
+$CertificateArn = aws acm list-certificates --region us-east-1 --certificate-statuses PENDING_VALIDATION ISSUED --query "CertificateSummaryList[?DomainName=='$DomainName'].CertificateArn | [0]" --output text
+if (-not (Test-AwsValue $CertificateArn)) {
+  $CertificateArn = aws acm request-certificate `
+    --domain-name $DomainName `
+    --subject-alternative-names $WwwDomain `
+    --validation-method DNS `
+    --region us-east-1 `
+    --query CertificateArn `
+    --output text
+  Start-Sleep -Seconds 8
+}
+
+$Certificate = ConvertFrom-AwsJson (aws acm describe-certificate --certificate-arn $CertificateArn --region us-east-1)
+$ValidationChanges = @()
+foreach ($Option in $Certificate.Certificate.DomainValidationOptions) {
+  if ($Option.ResourceRecord) {
+    $ValidationChanges += @{
+      Action = "UPSERT"
+      ResourceRecordSet = @{
+        Name = $Option.ResourceRecord.Name
+        Type = $Option.ResourceRecord.Type
+        TTL = 300
+        ResourceRecords = @(@{ Value = $Option.ResourceRecord.Value })
+      }
+    }
+  }
+}
+
+if ($ValidationChanges.Count -gt 0) {
+  $ValidationBatchPath = Join-Path $env:TEMP "scottcapital-validation-records.json"
+  @{ Changes = $ValidationChanges } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $ValidationBatchPath -Encoding utf8
+  aws route53 change-resource-record-sets --hosted-zone-id $HostedZoneId --change-batch "file://$ValidationBatchPath" | Out-Null
+}
+
+$HostedZoneDetails = ConvertFrom-AwsJson (aws route53 get-hosted-zone --id $HostedZoneId)
+$NameServers = @($HostedZoneDetails.DelegationSet.NameServers)
+
+$Output = [ordered]@{
+  accountId = $AccountId
+  region = $Region
+  bucketName = $BucketName
+  lambdaFunctionName = $FunctionName
+  lambdaFunctionUrl = $FunctionUrl
+  cloudFrontDistributionId = $DistributionId
+  cloudFrontDomain = $CloudFrontDomain
+  productionUrl = "https://$CloudFrontDomain"
+  route53HostedZoneId = $HostedZoneId
+  route53NameServers = $NameServers
+  certificateArn = $CertificateArn
+  certificateStatus = $Certificate.Certificate.Status
+  customDomainStatus = "Update registrar nameservers to Route 53, wait for ACM validation, then attach certificate and aliases."
+}
+
+$Output | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $OutputPath -Encoding utf8
+
+Write-Step "Deployment outputs"
+$Output | ConvertTo-Json -Depth 6

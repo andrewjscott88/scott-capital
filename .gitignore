@@ -4,3 +4,4 @@ node_modules/
 lambda.zip
 dist/
 *.log
+aws-deploy-output.json

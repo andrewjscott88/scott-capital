@@ -19,3 +19,11 @@ Open `http://localhost:8081`.
 
 Production keeps Docker as the local development runtime but does not require
 an always-on server.
+
+## Deploy To AWS
+
+```powershell
+.\infra\deploy-aws.ps1
+```
+
+The script writes deployment outputs to `aws-deploy-output.json`.
