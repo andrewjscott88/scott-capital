@@ -9,8 +9,14 @@ const fallbackQuotes = {
   BTC: { symbol: "BTC", price: 80880, changePct: null, source: "Model reference", stale: true },
   SOL: { symbol: "SOL", price: 95.12, changePct: null, source: "Model reference", stale: true },
   TSLA: { symbol: "TSLA", price: 428.35, changePct: null, source: "Model reference", stale: true },
-  MSTR: { symbol: "MSTR", price: 179.84, changePct: null, source: "Model reference", stale: true }
+  MSTR: { symbol: "MSTR", price: 179.84, changePct: null, source: "Model reference", stale: true },
+  SLV: { symbol: "SLV", price: 70.11, changePct: null, source: "Model reference", stale: true },
+  IAU: { symbol: "IAU", price: 89.25, changePct: null, source: "Model reference", stale: true },
+  VNQ: { symbol: "VNQ", price: 96.39, changePct: null, source: "Model reference", stale: true },
+  PLTR: { symbol: "PLTR", price: 139.65, changePct: null, source: "Model reference", stale: true }
 };
+
+const equitySymbols = ["TSLA", "MSTR", "SLV", "IAU", "VNQ", "PLTR"];
 
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
@@ -109,7 +115,7 @@ function parseStooqCsv(csv) {
 }
 
 async function fetchEquityQuotes() {
-  const url = "https://stooq.com/q/l/?s=tsla.us,mstr.us&f=sd2t2ohlcv&h&e=csv";
+  const url = `https://stooq.com/q/l/?s=${equitySymbols.map((symbol) => `${symbol.toLowerCase()}.us`).join(",")}&f=sd2t2ohlcv&h&e=csv`;
   let quotes = {};
 
   try {
@@ -119,7 +125,7 @@ async function fetchEquityQuotes() {
     quotes = {};
   }
 
-  const missingSymbols = ["TSLA", "MSTR"].filter((symbol) => !quotes[symbol]);
+  const missingSymbols = equitySymbols.filter((symbol) => !quotes[symbol]);
   if (missingSymbols.length === 0) {
     return quotes;
   }

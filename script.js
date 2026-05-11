@@ -2,7 +2,7 @@ const positions = {
   BTC: {
     name: "Bitcoin",
     type: "Crypto",
-    weight: 28,
+    weight: 18,
     reference: 80880,
     bear: 62000,
     base: 108000,
@@ -28,7 +28,7 @@ const positions = {
   SOL: {
     name: "Solana",
     type: "Crypto",
-    weight: 20,
+    weight: 10,
     reference: 95.12,
     bear: 58,
     base: 132,
@@ -54,7 +54,7 @@ const positions = {
   TSLA: {
     name: "Tesla",
     type: "Equity",
-    weight: 25,
+    weight: 14,
     reference: 428.35,
     bear: 290,
     base: 475,
@@ -80,7 +80,7 @@ const positions = {
   MSTR: {
     name: "Strategy",
     type: "Equity",
-    weight: 27,
+    weight: 15,
     reference: 179.84,
     bear: 145,
     base: 340,
@@ -101,6 +101,110 @@ const positions = {
       { id: "btcBeta", label: "BTC sensitivity", min: -35, max: 55, value: 22, unit: "%" },
       { id: "premium", label: "NAV premium expansion", min: -30, max: 45, value: 18, unit: "%" },
       { id: "dilution", label: "Dilution/leverage haircut", min: 0, max: 40, value: 14, unit: "%" }
+    ]
+  },
+  SLV: {
+    name: "iShares Silver Trust",
+    type: "Commodity Trust",
+    weight: 10,
+    reference: 70.11,
+    bear: 52,
+    base: 84,
+    bull: 105,
+    conviction: 80,
+    scores: { momentum: 86, fundamentals: 76, liquidity: 84, risk: 62, narrative: 88 },
+    summary:
+      "SLV adds silver exposure with both monetary-metal and industrial-demand characteristics. The position gives the book inflation sensitivity without relying only on gold.",
+    whyNow:
+      "Silver has stronger cyclicality than gold and can respond sharply when industrial demand, monetary hedging, and retail participation align.",
+    valuation:
+      "Base target assumes silver holds a higher regime range while avoiding a full squeeze-style extension to the 52-week high.",
+    catalysts: ["Industrial demand", "Gold/silver ratio compression", "Real-rate decline", "Physical supply tightness"],
+    risks: ["Commodity volatility", "Dollar strength", "Industrial slowdown", "Trust premium/discount drift"],
+    invalidation: "Silver loses momentum while real rates rise and industrial demand weakens.",
+    monitor: ["Gold/silver ratio", "Real rates", "Trust premium/discount", "Industrial metals complex"],
+    drivers: [
+      { id: "metalsMomentum", label: "Metals momentum", min: -25, max: 35, value: 13, unit: "%" },
+      { id: "industrialDemand", label: "Industrial demand", min: -20, max: 30, value: 9, unit: "%" },
+      { id: "volatility", label: "Volatility haircut", min: 0, max: 35, value: 12, unit: "%" }
+    ]
+  },
+  IAU: {
+    name: "iShares Gold Trust",
+    type: "Commodity Trust",
+    weight: 12,
+    reference: 89.25,
+    bear: 76,
+    base: 102,
+    bull: 118,
+    conviction: 78,
+    scores: { momentum: 78, fundamentals: 82, liquidity: 88, risk: 74, narrative: 72 },
+    summary:
+      "IAU is the portfolio's defensive hard-asset ballast. It diversifies equity and crypto beta while preserving direct exposure to gold bullion price behavior.",
+    whyNow:
+      "Gold remains useful when inflation uncertainty, fiscal pressure, and geopolitical risk challenge confidence in nominal assets.",
+    valuation:
+      "Base target assumes gold remains bid as a reserve asset while upside is moderated by already-elevated spot levels.",
+    catalysts: ["Central-bank demand", "Lower real yields", "Geopolitical risk", "Dollar weakness"],
+    risks: ["Real-rate spike", "Dollar rally", "Risk-on rotation away from hedges", "Premium/discount drift"],
+    invalidation: "Gold breaks down despite macro stress and real rates stop supporting the hedge thesis.",
+    monitor: ["Real yields", "DXY", "Central-bank buying", "ETF flows"],
+    drivers: [
+      { id: "realYields", label: "Real-yield support", min: -20, max: 30, value: 8, unit: "%" },
+      { id: "reserveDemand", label: "Reserve demand", min: -15, max: 25, value: 7, unit: "%" },
+      { id: "hedgeFade", label: "Hedge fade haircut", min: 0, max: 30, value: 8, unit: "%" }
+    ]
+  },
+  VNQ: {
+    name: "Vanguard Real Estate ETF",
+    type: "ETF",
+    weight: 9,
+    reference: 96.39,
+    bear: 84,
+    base: 108,
+    bull: 122,
+    conviction: 70,
+    scores: { momentum: 72, fundamentals: 68, liquidity: 82, risk: 64, narrative: 62 },
+    summary:
+      "VNQ adds rate-sensitive real-asset equity exposure. It diversifies the book with REIT income, property replacement value, and a different macro response profile.",
+    whyNow:
+      "Real estate has been recovering with lower-rate expectations, stronger REIT balance sheets, and improving investor appetite for income exposure.",
+    valuation:
+      "Base target assumes moderate multiple support from lower yields plus income contribution, without pricing a full real estate melt-up.",
+    catalysts: ["Lower long rates", "REIT earnings stability", "Dividend demand", "Commercial real estate sentiment repair"],
+    risks: ["Higher yields", "CRE credit stress", "Office exposure headlines", "Weak property transactions"],
+    invalidation: "Rates rise and REIT fundamentals weaken enough to offset the income and recovery thesis.",
+    monitor: ["10-year Treasury yield", "REIT spreads", "Dividend yield", "CRE credit indicators"],
+    drivers: [
+      { id: "rateRelief", label: "Rate relief", min: -20, max: 25, value: 7, unit: "%" },
+      { id: "incomeDemand", label: "Income demand", min: -10, max: 20, value: 5, unit: "%" },
+      { id: "creStress", label: "CRE stress haircut", min: 0, max: 30, value: 9, unit: "%" }
+    ]
+  },
+  PLTR: {
+    name: "Palantir",
+    type: "Equity",
+    weight: 12,
+    reference: 139.65,
+    bear: 95,
+    base: 181,
+    bull: 255,
+    conviction: 84,
+    scores: { momentum: 82, fundamentals: 78, liquidity: 86, risk: 52, narrative: 96 },
+    summary:
+      "PLTR is the purest enterprise AI software position in the book. The thesis centers on government durability, commercial adoption, and operating leverage from AI platform demand.",
+    whyNow:
+      "Revenue acceleration and AI demand give the company rare narrative strength, but the valuation requires constant evidence of durable growth.",
+    valuation:
+      "Base target tracks the external average target area while the bull case requires continued revenue acceleration and premium software multiples.",
+    catalysts: ["Commercial AI adoption", "Government contract expansion", "Margin leverage", "Defense and intelligence demand"],
+    risks: ["Valuation compression", "Growth deceleration", "Customer concentration", "AI software competition"],
+    invalidation: "Growth slows while valuation remains priced for exceptional execution.",
+    monitor: ["Revenue growth", "Net retention", "Commercial customer count", "Operating margin"],
+    drivers: [
+      { id: "aiAdoption", label: "AI adoption", min: -20, max: 45, value: 18, unit: "%" },
+      { id: "marginLeverage", label: "Margin leverage", min: -10, max: 25, value: 8, unit: "%" },
+      { id: "valuation", label: "Valuation haircut", min: 0, max: 45, value: 16, unit: "%" }
     ]
   }
 };
