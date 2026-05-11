@@ -1,0 +1,9 @@
+services:
+  scott-capital-web:
+    build:
+      context: .
+    image: scott-capital-web:local
+    container_name: scott-capital-web
+    ports:
+      - "8081:3000"
+    restart: unless-stopped

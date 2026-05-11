@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scott Capital | scottcapital.tech</title>
+    <meta name="description" content="Scott Capital is an Eveningstar AI-powered hedge fund research and portfolio intelligence platform.">
+    <meta property="og:title" content="Scott Capital">
+    <meta property="og:description" content="AI-powered hedge fund research, live market monitoring, and scenario-based price targets.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://scottcapital.tech/">
+    <meta property="og:image" content="scott_capital.jpg">
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header" aria-label="Primary navigation">
+      <a class="brand" href="/" aria-label="Scott Capital home">
+        <img src="scott_capital.jpg" alt="Scott Capital">
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <button class="nav-button active" type="button" data-view-target="home">Home</button>
+        <button class="nav-button" type="button" data-view-target="positions">Positions</button>
+        <button class="nav-button" type="button" data-view-target="research">Research</button>
+        <button class="nav-button" type="button" data-view-target="portal">Portal</button>
+      </nav>
+      <span class="ai-badge">Powered by Eveningstar AI</span>
+    </header>
+
+    <main>
+      <section class="hero app-view active" id="home" aria-labelledby="hero-title">
+        <div class="market-grid" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="ticker-tape" aria-label="Live market tape" data-ticker-tape>
+          <span>BTC loading</span>
+          <span>SOL loading</span>
+          <span>TSLA loading</span>
+          <span>MSTR loading</span>
+        </div>
+
+        <div class="hero-content">
+          <p class="domain">scottcapital.tech</p>
+          <h1 id="hero-title">AI-powered hedge fund research and portfolio intelligence.</h1>
+          <p class="hero-copy">
+            Scott Capital uses Eveningstar AI to monitor BTC, SOL, TSLA, and
+            MSTR with live quote context, scenario targets, risk maps, and
+            institutional-style position memos.
+          </p>
+          <div class="hero-actions" aria-label="Primary actions">
+            <button class="button primary" type="button" data-view-target="positions">Open Position Terminal</button>
+            <button class="button secondary" type="button" data-view-target="research">Research Workflow</button>
+          </div>
+        </div>
+
+        <aside class="terminal-panel" aria-label="Firm snapshot">
+          <div>
+            <span>Engine</span>
+            <strong>Eveningstar AI research layer</strong>
+          </div>
+          <div>
+            <span>Current long book</span>
+            <strong>BTC, SOL, TSLA, MSTR</strong>
+          </div>
+          <div>
+            <span>Decision layer</span>
+            <strong>Live quotes, memos, scorecards</strong>
+          </div>
+          <div>
+            <span>Target horizon</span>
+            <strong>12-month bear/base/bull model</strong>
+          </div>
+        </aside>
+      </section>
+
+      <section class="intro" aria-labelledby="approach-title">
+        <div>
+          <p class="section-label">Firm</p>
+          <h2 id="approach-title">Research-led capital, built for clarity.</h2>
+        </div>
+        <p>
+          Scott Capital combines market research, operating diligence, portfolio
+          monitoring, and AI-assisted synthesis in one focused workspace. Public
+          materials are intentionally concise; the deeper value is the research
+          terminal behind the positioning.
+        </p>
+      </section>
+
+      <section class="principles" aria-label="Investment principles">
+        <article>
+          <span>01</span>
+          <h3>Independent Research</h3>
+          <p>Bottom-up analysis grounded in business quality, technical change, liquidity, and market structure.</p>
+        </article>
+        <article>
+          <span>02</span>
+          <h3>Measured Conviction</h3>
+          <p>Decision workflows that favor clear theses, explicit invalidation points, and disciplined pacing.</p>
+        </article>
+        <article>
+          <span>03</span>
+          <h3>Operator Context</h3>
+          <p>Practical attention to customers, developers, capital access, incentives, and execution systems.</p>
+        </article>
+      </section>
+
+      <section class="positions app-view" id="positions" aria-labelledby="positions-title">
+        <div class="positions-heading">
+          <div>
+            <p class="section-label">Eveningstar AI Terminal</p>
+            <h2 id="positions-title">Live book, targets, exposure, and memos.</h2>
+          </div>
+          <div class="model-stamp">
+            <span>Market Data</span>
+            <strong data-quote-status>Connecting</strong>
+            <small data-quote-time>Using model references until live quotes arrive.</small>
+          </div>
+        </div>
+
+        <section class="live-dashboard" aria-labelledby="live-dashboard-title">
+          <div class="section-head">
+            <div>
+              <p class="section-label">Live Dashboard</p>
+              <h3 id="live-dashboard-title">Price, target gap, and signal state.</h3>
+            </div>
+            <button class="small-action" type="button" data-refresh-quotes>Refresh Quotes</button>
+          </div>
+          <div class="quote-grid" id="quote-grid" aria-live="polite"></div>
+        </section>
+
+        <section class="exposure-panel" aria-labelledby="exposure-title">
+          <div>
+            <p class="section-label">Portfolio Exposure</p>
+            <h3 id="exposure-title">A concentrated long book with crypto-linked convexity.</h3>
+          </div>
+          <div class="exposure-grid">
+            <div class="exposure-bars" id="exposure-bars"></div>
+            <div class="risk-stack">
+              <article>
+                <span>Crypto Direct</span>
+                <strong>48%</strong>
+                <small>BTC and SOL position weight</small>
+              </article>
+              <article>
+                <span>Crypto Linked</span>
+                <strong>73%</strong>
+                <small>Includes MSTR bitcoin sensitivity</small>
+              </article>
+              <article>
+                <span>Equity Optionality</span>
+                <strong>52%</strong>
+                <small>TSLA plus MSTR public equity exposure</small>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="position-overview" aria-labelledby="position-overview-title">
+          <div class="section-head">
+            <div>
+              <p class="section-label">Long Positions</p>
+              <h3 id="position-overview-title">Conviction, targets, drivers, and risks.</h3>
+            </div>
+          </div>
+          <div class="position-grid" id="position-grid"></div>
+        </section>
+
+        <section class="research-terminal" aria-labelledby="terminal-title">
+          <aside class="terminal-nav" aria-label="Position memo selector" id="terminal-nav"></aside>
+          <div class="terminal-detail" id="terminal-detail">
+            <p class="section-label">Research Terminal</p>
+            <h3 id="terminal-title">Select a position memo.</h3>
+          </div>
+        </section>
+
+        <section class="model-lab" aria-labelledby="model-lab-title">
+          <div class="model-lab-heading">
+            <div>
+              <p class="section-label">Scenario Model</p>
+              <h3 id="model-lab-title">Interactive price target lab.</h3>
+            </div>
+            <label>
+              Position
+              <select id="model-select" aria-label="Choose position for target model"></select>
+            </label>
+          </div>
+          <div class="model-lab-grid">
+            <div class="model-controls" id="model-controls"></div>
+            <div class="model-output" id="model-output"></div>
+          </div>
+        </section>
+
+        <div class="source-note">
+          <p>
+            Eveningstar AI targets are scenario outputs for research workflow
+            design. Live quotes are fetched through the local app server when
+            available and fall back to dated model references when data vendors
+            are unavailable.
+          </p>
+        </div>
+      </section>
+
+      <section class="workspace app-view" id="research" aria-labelledby="research-title">
+        <aside class="workspace-rail" aria-label="Research sections">
+          <button class="rail-button active" type="button">Pipeline</button>
+          <button class="rail-button" type="button">Memos</button>
+          <button class="rail-button" type="button">Risk</button>
+          <button class="rail-button" type="button">Data Room</button>
+        </aside>
+        <div class="workspace-main">
+          <div class="workspace-heading">
+            <div>
+              <p class="section-label">Research Workflow</p>
+              <h2 id="research-title">Eveningstar AI operating system.</h2>
+            </div>
+            <button class="small-action" type="button" data-view-target="positions">Open Live Book</button>
+          </div>
+          <div class="workflow-grid">
+            <article>
+              <span>01</span>
+              <h3>Ingest</h3>
+              <p>Market data, price action, filings, protocol activity, media events, and position notes enter one queue.</p>
+            </article>
+            <article>
+              <span>02</span>
+              <h3>Synthesize</h3>
+              <p>Eveningstar AI separates thesis drivers, catalysts, risks, and invalidation points for each holding.</p>
+            </article>
+            <article>
+              <span>03</span>
+              <h3>Score</h3>
+              <p>Conviction is decomposed into momentum, fundamentals, liquidity, risk, and narrative strength.</p>
+            </article>
+            <article>
+              <span>04</span>
+              <h3>Monitor</h3>
+              <p>Targets, exposure, and risk notes update as market prices and thesis variables change.</p>
+            </article>
+          </div>
+          <div class="deal-table" role="table" aria-label="Research monitoring table">
+            <div class="table-row table-head" role="row">
+              <span role="columnheader">Position</span>
+              <span role="columnheader">Primary Watch Item</span>
+              <span role="columnheader">Status</span>
+              <span role="columnheader">Owner</span>
+            </div>
+            <div class="table-row" role="row">
+              <span role="cell">BTC</span>
+              <span role="cell">ETF flows and break above resistance</span>
+              <span role="cell">Active</span>
+              <span role="cell">SC</span>
+            </div>
+            <div class="table-row" role="row">
+              <span role="cell">SOL</span>
+              <span role="cell">Network revenue and uptime stability</span>
+              <span role="cell">Active</span>
+              <span role="cell">SC</span>
+            </div>
+            <div class="table-row" role="row">
+              <span role="cell">TSLA</span>
+              <span role="cell">Autonomy milestones and margin trajectory</span>
+              <span role="cell">Active</span>
+              <span role="cell">SC</span>
+            </div>
+            <div class="table-row" role="row">
+              <span role="cell">MSTR</span>
+              <span role="cell">BTC NAV premium and capital-market access</span>
+              <span role="cell">Active</span>
+              <span role="cell">SC</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="portal app-view" id="portal" aria-labelledby="portal-title">
+        <div class="portal-panel">
+          <p class="section-label">Investor Portal</p>
+          <h2 id="portal-title">Private access for approved investors.</h2>
+          <form class="login-form" aria-label="Investor login">
+            <label>
+              Email
+              <input type="email" autocomplete="email" placeholder="name@firm.com">
+            </label>
+            <label>
+              Access Code
+              <input type="password" autocomplete="current-password" placeholder="********">
+            </label>
+            <button class="button primary dark" type="button" data-login-demo>Enter Demo Portal</button>
+          </form>
+        </div>
+        <div class="portal-dashboard" hidden>
+          <div class="workspace-heading">
+            <div>
+              <p class="section-label">Portal</p>
+              <h2>Investor dashboard.</h2>
+            </div>
+            <button class="small-action" type="button" data-logout-demo>Lock</button>
+          </div>
+          <div class="metrics">
+            <article>
+              <span>Documents</span>
+              <strong>12</strong>
+              <small>Available files</small>
+            </article>
+            <article>
+              <span>Updates</span>
+              <strong>4</strong>
+              <small>Quarterly notes</small>
+            </article>
+            <article>
+              <span>Requests</span>
+              <strong>2</strong>
+              <small>Pending items</small>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>
+        <p class="section-label">Compliance</p>
+        <h2>Informational research, not an offer.</h2>
+      </div>
+      <div class="footer-copy">
+        <a href="mailto:hello@scottcapital.tech">hello@scottcapital.tech</a>
+        <p>
+          This site is for informational purposes only and does not constitute
+          investment advice, an offer to sell, or a solicitation to buy any
+          security, token, fund interest, or investment product. Price targets
+          are model scenarios, not guarantees. Past performance is not
+          indicative of future results.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

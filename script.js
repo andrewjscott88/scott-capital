@@ -1,0 +1,509 @@
+const positions = {
+  BTC: {
+    name: "Bitcoin",
+    type: "Crypto",
+    weight: 28,
+    reference: 80880,
+    bear: 62000,
+    base: 108000,
+    bull: 135000,
+    conviction: 88,
+    scores: { momentum: 86, fundamentals: 82, liquidity: 96, risk: 72, narrative: 93 },
+    summary:
+      "BTC is the monetary beta anchor of the book. The thesis is built around scarce supply, deep liquidity, institutional access, and renewed demand when financial conditions loosen.",
+    whyNow:
+      "The asset remains below its prior cycle peak while exchange-traded access, treasury adoption, and liquidity sensitivity keep the asymmetry attractive.",
+    valuation:
+      "Base target assumes partial retracement toward the prior cycle high, ETF flow normalization, and no full euphoria multiple.",
+    catalysts: ["ETF flow acceleration", "Treasury allocation headlines", "Breakout above resistance", "Macro liquidity easing"],
+    risks: ["Risk-off deleveraging", "Regulatory shock", "Miner distribution", "Higher real rates"],
+    invalidation: "Sustained breakdown below the bear case with falling liquidity and no ETF demand response.",
+    monitor: ["ETF net flows", "Real rates", "Exchange balances", "Long-term holder supply"],
+    drivers: [
+      { id: "liquidity", label: "Liquidity impulse", min: -20, max: 25, value: 8, unit: "%" },
+      { id: "adoption", label: "Institutional adoption", min: -15, max: 30, value: 12, unit: "%" },
+      { id: "stress", label: "Risk stress haircut", min: 0, max: 35, value: 8, unit: "%" }
+    ]
+  },
+  SOL: {
+    name: "Solana",
+    type: "Crypto",
+    weight: 20,
+    reference: 95.12,
+    bear: 58,
+    base: 132,
+    bull: 185,
+    conviction: 82,
+    scores: { momentum: 84, fundamentals: 78, liquidity: 80, risk: 66, narrative: 89 },
+    summary:
+      "SOL is the high-beta network exposure. The model favors Solana where throughput, consumer crypto, DeFi liquidity, and developer activity can convert into fee demand.",
+    whyNow:
+      "Solana remains one of the clearest liquid ways to express an application-led crypto recovery without moving too far down the liquidity curve.",
+    valuation:
+      "Base target assumes a recovery multiple below the prior all-time high and above the current consolidation range.",
+    catalysts: ["Higher app revenue", "Stable uptime", "Consumer crypto adoption", "Broader alt risk appetite"],
+    risks: ["Outages", "Validator concentration", "Token supply pressure", "L1 and L2 competition"],
+    invalidation: "Network reliability or liquidity deteriorates while app revenue fails to confirm the recovery thesis.",
+    monitor: ["Daily active addresses", "Fees and MEV", "DEX volume", "Validator health"],
+    drivers: [
+      { id: "activity", label: "Network activity", min: -25, max: 35, value: 14, unit: "%" },
+      { id: "riskAppetite", label: "Alt risk appetite", min: -30, max: 40, value: 12, unit: "%" },
+      { id: "supply", label: "Supply pressure haircut", min: 0, max: 35, value: 10, unit: "%" }
+    ]
+  },
+  TSLA: {
+    name: "Tesla",
+    type: "Equity",
+    weight: 25,
+    reference: 428.35,
+    bear: 290,
+    base: 475,
+    bull: 620,
+    conviction: 74,
+    scores: { momentum: 76, fundamentals: 70, liquidity: 88, risk: 58, narrative: 83 },
+    summary:
+      "TSLA is the large-cap optionality sleeve. Eveningstar AI separates the auto margin cycle from embedded expectations for energy storage, autonomy, robotaxi, and robotics.",
+    whyNow:
+      "The position keeps exposure to asymmetric AI and autonomy optionality while remaining liquid enough to resize quickly if execution misses.",
+    valuation:
+      "Base target carries a modest premium to the reference price while respecting valuation risk and the need for visible operating progress.",
+    catalysts: ["Delivery stabilization", "Energy storage scale", "Autonomy milestones", "Software attach rates"],
+    risks: ["Valuation compression", "Pricing pressure", "Execution delays", "Regulatory scrutiny"],
+    invalidation: "Auto margins weaken while autonomy and energy catalysts fail to produce measurable progress.",
+    monitor: ["Gross margin", "Deliveries", "Energy deployments", "FSD and robotaxi milestones"],
+    drivers: [
+      { id: "auto", label: "Auto margin recovery", min: -20, max: 25, value: 5, unit: "%" },
+      { id: "ai", label: "Autonomy option value", min: -15, max: 45, value: 16, unit: "%" },
+      { id: "multiple", label: "Multiple compression haircut", min: 0, max: 35, value: 12, unit: "%" }
+    ]
+  },
+  MSTR: {
+    name: "Strategy",
+    type: "Equity",
+    weight: 27,
+    reference: 179.84,
+    bear: 145,
+    base: 340,
+    bull: 520,
+    conviction: 86,
+    scores: { momentum: 88, fundamentals: 74, liquidity: 82, risk: 54, narrative: 96 },
+    summary:
+      "MSTR is levered BTC equity exposure with a separate capital-markets variable. The thesis depends on bitcoin NAV, financing access, issuance discipline, and premium behavior.",
+    whyNow:
+      "The stock can compound BTC upside through market structure and capital access, but the position requires active monitoring of premium and leverage.",
+    valuation:
+      "Base target assumes BTC-linked convexity remains investable and the equity retains a meaningful, but not euphoric, premium to bitcoin holdings.",
+    catalysts: ["BTC appreciation", "Accretive capital raises", "Premium expansion", "Institutional demand for BTC treasury exposure"],
+    risks: ["BTC drawdown", "Dilution", "Leverage sensitivity", "Premium compression"],
+    invalidation: "BTC weakens while MSTR loses its equity premium or capital access becomes materially less favorable.",
+    monitor: ["BTC per share", "NAV premium", "Convertible activity", "Equity issuance terms"],
+    drivers: [
+      { id: "btcBeta", label: "BTC sensitivity", min: -35, max: 55, value: 22, unit: "%" },
+      { id: "premium", label: "NAV premium expansion", min: -30, max: 45, value: 18, unit: "%" },
+      { id: "dilution", label: "Dilution/leverage haircut", min: 0, max: 40, value: 14, unit: "%" }
+    ]
+  }
+};
+
+let quotes = {};
+let activeMemo = "BTC";
+let activeModel = "BTC";
+let modelState = {};
+
+const viewButtons = document.querySelectorAll("[data-view-target]");
+const navButtons = document.querySelectorAll(".nav-button");
+const views = document.querySelectorAll(".app-view");
+const loginButton = document.querySelector("[data-login-demo]");
+const logoutButton = document.querySelector("[data-logout-demo]");
+const portalPanel = document.querySelector(".portal-panel");
+const portalDashboard = document.querySelector(".portal-dashboard");
+const quoteGrid = document.querySelector("#quote-grid");
+const positionGrid = document.querySelector("#position-grid");
+const terminalNav = document.querySelector("#terminal-nav");
+const terminalDetail = document.querySelector("#terminal-detail");
+const exposureBars = document.querySelector("#exposure-bars");
+const modelSelect = document.querySelector("#model-select");
+const modelControls = document.querySelector("#model-controls");
+const modelOutput = document.querySelector("#model-output");
+const quoteStatus = document.querySelector("[data-quote-status]");
+const quoteTime = document.querySelector("[data-quote-time]");
+const tickerTape = document.querySelector("[data-ticker-tape]");
+const refreshQuotesButton = document.querySelector("[data-refresh-quotes]");
+
+function showView(targetId) {
+  views.forEach((view) => {
+    view.classList.toggle("active", view.id === targetId);
+  });
+
+  navButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.viewTarget === targetId);
+  });
+
+  const target = document.getElementById(targetId);
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function money(value, compact = false) {
+  const maximumFractionDigits = value >= 1000 ? 0 : 2;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    notation: compact ? "compact" : "standard",
+    maximumFractionDigits
+  }).format(value);
+}
+
+function percent(value) {
+  if (!Number.isFinite(value)) {
+    return "n/a";
+  }
+  const sign = value > 0 ? "+" : "";
+  return `${sign}${value.toFixed(1)}%`;
+}
+
+function getQuote(symbol) {
+  const position = positions[symbol];
+  return quotes[symbol] || {
+    symbol,
+    price: position.reference,
+    changePct: null,
+    source: "Model reference",
+    stale: true
+  };
+}
+
+function targetUpside(symbol) {
+  const quote = getQuote(symbol);
+  return ((positions[symbol].base - quote.price) / quote.price) * 100;
+}
+
+function scoreClass(value) {
+  if (value >= 84) return "strong";
+  if (value >= 74) return "watch";
+  return "caution";
+}
+
+function renderTickerTape() {
+  tickerTape.innerHTML = Object.keys(positions)
+    .map((symbol) => {
+      const quote = getQuote(symbol);
+      const change = Number.isFinite(quote.changePct) ? percent(quote.changePct) : "model ref";
+      const direction = Number.isFinite(quote.changePct) && quote.changePct < 0 ? "negative" : "positive";
+      return `<span><b>${symbol}</b> ${money(quote.price)} <em class="${direction}">${change}</em></span>`;
+    })
+    .join("");
+}
+
+function renderQuotes() {
+  quoteGrid.innerHTML = Object.keys(positions)
+    .map((symbol) => {
+      const quote = getQuote(symbol);
+      const position = positions[symbol];
+      const upside = targetUpside(symbol);
+      const direction = Number.isFinite(quote.changePct) && quote.changePct < 0 ? "negative" : "positive";
+      return `
+        <article class="quote-card reveal">
+          <div class="quote-card-top">
+            <div>
+              <span>${symbol}</span>
+              <h4>${position.name}</h4>
+            </div>
+            <strong class="${scoreClass(position.conviction)}">${position.conviction}</strong>
+          </div>
+          <div class="quote-price">${money(quote.price)}</div>
+          <div class="quote-meta">
+            <span class="${direction}">${Number.isFinite(quote.changePct) ? percent(quote.changePct) : "Model ref"}</span>
+            <span>Target gap ${percent(upside)}</span>
+          </div>
+          <div class="target-meter" aria-label="${symbol} target progress">
+            <span style="width: ${Math.max(4, Math.min(100, (quote.price / position.base) * 100))}%"></span>
+          </div>
+          <small>${quote.source || "Market data"}${quote.stale ? " fallback" : ""}</small>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function renderExposure() {
+  exposureBars.innerHTML = Object.entries(positions)
+    .map(([symbol, position]) => `
+      <article>
+        <div>
+          <strong>${symbol}</strong>
+          <span>${position.type} / ${position.weight}% weight</span>
+        </div>
+        <div class="bar"><span style="width: ${position.weight}%"></span></div>
+      </article>
+    `)
+    .join("");
+}
+
+function listItems(items) {
+  return items.map((item) => `<li>${item}</li>`).join("");
+}
+
+function renderPositionCards() {
+  positionGrid.innerHTML = Object.entries(positions)
+    .map(([symbol, position]) => {
+      const quote = getQuote(symbol);
+      const upside = targetUpside(symbol);
+      return `
+        <article class="position-card reveal" data-symbol="${symbol}">
+          <div class="position-topline">
+            <div>
+              <span class="ticker">${symbol}</span>
+              <h3>${position.name}</h3>
+            </div>
+            <button class="score-ring ${scoreClass(position.conviction)}" type="button" data-memo-symbol="${symbol}" style="--score:${position.conviction * 3.6}deg">
+              <span>${position.conviction}</span>
+            </button>
+          </div>
+          <div class="target-strip">
+            <div>
+              <span>Live / Ref</span>
+              <strong>${money(quote.price)}</strong>
+            </div>
+            <div>
+              <span>Base Target</span>
+              <strong>${money(position.base)}</strong>
+            </div>
+            <div>
+              <span>Target Gap</span>
+              <strong>${percent(upside)}</strong>
+            </div>
+          </div>
+          <div class="scenario-row" aria-label="${position.name} scenarios">
+            <span>Bear ${money(position.bear, true)}</span>
+            <span>Base ${money(position.base, true)}</span>
+            <span>Bull ${money(position.bull, true)}</span>
+          </div>
+          <p>${position.summary}</p>
+          <div class="mini-score-grid">
+            ${Object.entries(position.scores)
+              .map(([label, score]) => `<span><b>${score}</b>${label}</span>`)
+              .join("")}
+          </div>
+          <button class="text-action" type="button" data-memo-symbol="${symbol}">Open memo</button>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function renderTerminalNav() {
+  terminalNav.innerHTML = Object.entries(positions)
+    .map(([symbol, position]) => `
+      <button class="terminal-tab ${symbol === activeMemo ? "active" : ""}" type="button" data-terminal-symbol="${symbol}">
+        <span>${symbol}</span>
+        <strong>${position.name}</strong>
+      </button>
+    `)
+    .join("");
+}
+
+function renderTerminalDetail() {
+  const position = positions[activeMemo];
+  terminalDetail.innerHTML = `
+    <p class="section-label">Research Terminal</p>
+    <div class="memo-heading">
+      <div>
+        <h3 id="terminal-title">${activeMemo} memo: ${position.name}</h3>
+        <p>${position.summary}</p>
+      </div>
+      <strong class="memo-score ${scoreClass(position.conviction)}">${position.conviction}/100</strong>
+    </div>
+    <div class="memo-grid">
+      <article>
+        <span>Executive Summary</span>
+        <p>${position.summary}</p>
+      </article>
+      <article>
+        <span>Why Now</span>
+        <p>${position.whyNow}</p>
+      </article>
+      <article>
+        <span>Valuation Framework</span>
+        <p>${position.valuation}</p>
+      </article>
+      <article>
+        <span>Invalidation Point</span>
+        <p>${position.invalidation}</p>
+      </article>
+      <article>
+        <span>Catalysts</span>
+        <ul>${listItems(position.catalysts)}</ul>
+      </article>
+      <article>
+        <span>Risks</span>
+        <ul>${listItems(position.risks)}</ul>
+      </article>
+      <article>
+        <span>Monitoring Checklist</span>
+        <ul>${listItems(position.monitor)}</ul>
+      </article>
+      <article>
+        <span>Conviction Score</span>
+        <div class="score-breakdown">
+          ${Object.entries(position.scores)
+            .map(([label, score]) => `
+              <div>
+                <span>${label}</span>
+                <div class="bar"><span style="width: ${score}%"></span></div>
+                <strong>${score}</strong>
+              </div>
+            `)
+            .join("")}
+        </div>
+      </article>
+    </div>
+  `;
+}
+
+function renderModelSelector() {
+  modelSelect.innerHTML = Object.entries(positions)
+    .map(([symbol, position]) => `<option value="${symbol}">${symbol} - ${position.name}</option>`)
+    .join("");
+  modelSelect.value = activeModel;
+}
+
+function currentModelValues(symbol) {
+  if (!modelState[symbol]) {
+    modelState[symbol] = Object.fromEntries(positions[symbol].drivers.map((driver) => [driver.id, driver.value]));
+  }
+  return modelState[symbol];
+}
+
+function calculateModelTarget(symbol) {
+  const position = positions[symbol];
+  const values = currentModelValues(symbol);
+  const grossAdjustment = position.drivers.reduce((total, driver, index) => {
+    const value = values[driver.id] || 0;
+    return index === position.drivers.length - 1 ? total - value : total + value;
+  }, 0);
+  const target = position.base * (1 + grossAdjustment / 100);
+  return Math.max(position.bear * 0.75, Math.min(position.bull * 1.25, target));
+}
+
+function renderModelLab() {
+  const position = positions[activeModel];
+  const values = currentModelValues(activeModel);
+  const modeledTarget = calculateModelTarget(activeModel);
+  const quote = getQuote(activeModel);
+  const modeledUpside = ((modeledTarget - quote.price) / quote.price) * 100;
+
+  modelControls.innerHTML = position.drivers
+    .map((driver) => `
+      <label class="range-control">
+        <span>${driver.label}</span>
+        <strong>${values[driver.id]}${driver.unit}</strong>
+        <input
+          type="range"
+          min="${driver.min}"
+          max="${driver.max}"
+          value="${values[driver.id]}"
+          step="1"
+          data-driver="${driver.id}"
+        >
+      </label>
+    `)
+    .join("");
+
+  modelOutput.innerHTML = `
+    <span>Modeled Target</span>
+    <strong>${money(modeledTarget)}</strong>
+    <small>${percent(modeledUpside)} versus current ${money(quote.price)}</small>
+    <div class="scenario-ladder">
+      <span>Bear ${money(position.bear)}</span>
+      <span>Base ${money(position.base)}</span>
+      <span>Bull ${money(position.bull)}</span>
+    </div>
+  `;
+}
+
+function renderAll() {
+  renderTickerTape();
+  renderQuotes();
+  renderExposure();
+  renderPositionCards();
+  renderTerminalNav();
+  renderTerminalDetail();
+  renderModelSelector();
+  renderModelLab();
+}
+
+async function loadQuotes() {
+  quoteStatus.textContent = "Refreshing";
+  quoteTime.textContent = "Fetching latest market data.";
+
+  try {
+    const response = await fetch("/api/quotes", { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`Quote API returned ${response.status}`);
+    }
+    const payload = await response.json();
+    quotes = payload.quotes || {};
+    quoteStatus.textContent = payload.live ? "Live quotes" : "Fallback quotes";
+    quoteTime.textContent = `Updated ${new Date(payload.updatedAt).toLocaleString()}`;
+  } catch (error) {
+    quotes = {};
+    quoteStatus.textContent = "Model references";
+    quoteTime.textContent = "Live quote refresh failed; using stored scenario references.";
+  }
+
+  renderAll();
+}
+
+viewButtons.forEach((button) => {
+  button.addEventListener("click", () => showView(button.dataset.viewTarget));
+});
+
+loginButton?.addEventListener("click", () => {
+  portalPanel.hidden = true;
+  portalDashboard.hidden = false;
+});
+
+logoutButton?.addEventListener("click", () => {
+  portalDashboard.hidden = true;
+  portalPanel.hidden = false;
+});
+
+refreshQuotesButton?.addEventListener("click", loadQuotes);
+
+modelSelect?.addEventListener("change", () => {
+  activeModel = modelSelect.value;
+  renderModelLab();
+});
+
+document.addEventListener("click", (event) => {
+  const memoButton = event.target.closest("[data-memo-symbol]");
+  if (memoButton) {
+    activeMemo = memoButton.dataset.memoSymbol;
+    renderTerminalNav();
+    renderTerminalDetail();
+    document.querySelector("#terminal-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  const terminalButton = event.target.closest("[data-terminal-symbol]");
+  if (terminalButton) {
+    activeMemo = terminalButton.dataset.terminalSymbol;
+    renderTerminalNav();
+    renderTerminalDetail();
+  }
+});
+
+document.addEventListener("input", (event) => {
+  const input = event.target.closest("[data-driver]");
+  if (!input) {
+    return;
+  }
+
+  currentModelValues(activeModel)[input.dataset.driver] = Number(input.value);
+  renderModelLab();
+});
+
+renderAll();
+loadQuotes();
