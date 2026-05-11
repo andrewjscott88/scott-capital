@@ -243,10 +243,6 @@ let modelState = {};
 const viewButtons = document.querySelectorAll("[data-view-target]");
 const navButtons = document.querySelectorAll(".nav-button");
 const views = document.querySelectorAll(".app-view");
-const loginButton = document.querySelector("[data-login-demo]");
-const logoutButton = document.querySelector("[data-logout-demo]");
-const portalPanel = document.querySelector(".portal-panel");
-const portalDashboard = document.querySelector(".portal-dashboard");
 const quoteGrid = document.querySelector("#quote-grid");
 const positionGrid = document.querySelector("#position-grid");
 const terminalNav = document.querySelector("#terminal-nav");
@@ -588,16 +584,6 @@ async function loadQuotes() {
 
 viewButtons.forEach((button) => {
   button.addEventListener("click", () => showView(button.dataset.viewTarget));
-});
-
-loginButton?.addEventListener("click", () => {
-  portalPanel.hidden = true;
-  portalDashboard.hidden = false;
-});
-
-logoutButton?.addEventListener("click", () => {
-  portalDashboard.hidden = true;
-  portalPanel.hidden = false;
 });
 
 refreshQuotesButton?.addEventListener("click", loadQuotes);

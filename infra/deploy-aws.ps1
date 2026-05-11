@@ -334,7 +334,7 @@ Write-Utf8NoBom $BucketPolicyPath @"
       "Resource": "arn:aws:s3:::$BucketName/*",
       "Condition": {
         "StringEquals": {
-          "AWS:SourceArn": "arn:aws:cloudfront::$AccountId:distribution/$DistributionId"
+          "AWS:SourceArn": "arn:aws:cloudfront::${AccountId}:distribution/${DistributionId}"
         }
       }
     }

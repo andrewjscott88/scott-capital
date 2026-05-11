@@ -22,7 +22,6 @@
         <button class="nav-button active" type="button" data-view-target="home">Home</button>
         <button class="nav-button" type="button" data-view-target="positions">Positions</button>
         <button class="nav-button" type="button" data-view-target="research">Research</button>
-        <button class="nav-button" type="button" data-view-target="portal">Portal</button>
       </nav>
       <span class="ai-badge">Powered by Eveningstar AI</span>
     </header>
@@ -51,9 +50,9 @@
           <p class="domain">scottcapital.tech</p>
           <h1 id="hero-title">AI-powered hedge fund research and portfolio intelligence.</h1>
           <p class="hero-copy">
-            Scott Capital uses Eveningstar AI to monitor BTC, SOL, TSLA, MSTR,
-            SLV, IAU, VNQ, PLTR, and NVDA with live quote context, scenario
-            targets, risk maps, and institutional-style position memos.
+            Scott Capital combines live market data, position-level research,
+            and Eveningstar AI signal scoring to map conviction, risk, and
+            target asymmetry across the book.
           </p>
           <div class="hero-actions" aria-label="Primary actions">
             <button class="button primary" type="button" data-view-target="positions">Open Position Terminal</button>
@@ -67,7 +66,7 @@
             <strong>Eveningstar AI research layer</strong>
           </div>
           <div>
-            <span>Current long book</span>
+            <span>Current book</span>
             <strong>BTC, SOL, TSLA, MSTR, SLV, IAU, VNQ, PLTR, NVDA</strong>
           </div>
           <div>
@@ -139,7 +138,7 @@
         <section class="exposure-panel" aria-labelledby="exposure-title">
           <div>
             <p class="section-label">Portfolio Exposure</p>
-            <h3 id="exposure-title">A broader long book across crypto, AI, metals, and real assets.</h3>
+            <h3 id="exposure-title">A broader book across crypto, AI, metals, and real assets.</h3>
           </div>
           <div class="exposure-grid">
             <div class="exposure-bars" id="exposure-bars"></div>
@@ -171,7 +170,7 @@
         <section class="position-overview" aria-labelledby="position-overview-title">
           <div class="section-head">
             <div>
-              <p class="section-label">Long Positions</p>
+              <p class="section-label">Positions</p>
               <h3 id="position-overview-title">Conviction, targets, drivers, and risks.</h3>
             </div>
           </div>
@@ -315,49 +314,6 @@
         </div>
       </section>
 
-      <section class="portal app-view" id="portal" aria-labelledby="portal-title">
-        <div class="portal-panel">
-          <p class="section-label">Investor Portal</p>
-          <h2 id="portal-title">Private access for approved investors.</h2>
-          <form class="login-form" aria-label="Investor login">
-            <label>
-              Email
-              <input type="email" autocomplete="email" placeholder="name@firm.com">
-            </label>
-            <label>
-              Access Code
-              <input type="password" autocomplete="current-password" placeholder="********">
-            </label>
-            <button class="button primary dark" type="button" data-login-demo>Enter Demo Portal</button>
-          </form>
-        </div>
-        <div class="portal-dashboard" hidden>
-          <div class="workspace-heading">
-            <div>
-              <p class="section-label">Portal</p>
-              <h2>Investor dashboard.</h2>
-            </div>
-            <button class="small-action" type="button" data-logout-demo>Lock</button>
-          </div>
-          <div class="metrics">
-            <article>
-              <span>Documents</span>
-              <strong>12</strong>
-              <small>Available files</small>
-            </article>
-            <article>
-              <span>Updates</span>
-              <strong>4</strong>
-              <small>Quarterly notes</small>
-            </article>
-            <article>
-              <span>Requests</span>
-              <strong>2</strong>
-              <small>Pending items</small>
-            </article>
-          </div>
-        </div>
-      </section>
     </main>
 
     <footer class="footer">
