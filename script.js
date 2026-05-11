@@ -2,7 +2,7 @@ const positions = {
   BTC: {
     name: "Bitcoin",
     type: "Crypto",
-    weight: 18,
+    weight: 16,
     reference: 80880,
     bear: 62000,
     base: 108000,
@@ -28,7 +28,7 @@ const positions = {
   SOL: {
     name: "Solana",
     type: "Crypto",
-    weight: 10,
+    weight: 9,
     reference: 95.12,
     bear: 58,
     base: 132,
@@ -54,7 +54,7 @@ const positions = {
   TSLA: {
     name: "Tesla",
     type: "Equity",
-    weight: 14,
+    weight: 12,
     reference: 428.35,
     bear: 290,
     base: 475,
@@ -80,7 +80,7 @@ const positions = {
   MSTR: {
     name: "Strategy",
     type: "Equity",
-    weight: 15,
+    weight: 13,
     reference: 179.84,
     bear: 145,
     base: 340,
@@ -106,7 +106,7 @@ const positions = {
   SLV: {
     name: "iShares Silver Trust",
     type: "Commodity Trust",
-    weight: 10,
+    weight: 9,
     reference: 70.11,
     bear: 52,
     base: 84,
@@ -132,7 +132,7 @@ const positions = {
   IAU: {
     name: "iShares Gold Trust",
     type: "Commodity Trust",
-    weight: 12,
+    weight: 10,
     reference: 89.25,
     bear: 76,
     base: 102,
@@ -158,7 +158,7 @@ const positions = {
   VNQ: {
     name: "Vanguard Real Estate ETF",
     type: "ETF",
-    weight: 9,
+    weight: 8,
     reference: 96.39,
     bear: 84,
     base: 108,
@@ -184,7 +184,7 @@ const positions = {
   PLTR: {
     name: "Palantir",
     type: "Equity",
-    weight: 12,
+    weight: 11,
     reference: 139.65,
     bear: 95,
     base: 181,
@@ -205,6 +205,32 @@ const positions = {
       { id: "aiAdoption", label: "AI adoption", min: -20, max: 45, value: 18, unit: "%" },
       { id: "marginLeverage", label: "Margin leverage", min: -10, max: 25, value: 8, unit: "%" },
       { id: "valuation", label: "Valuation haircut", min: 0, max: 45, value: 16, unit: "%" }
+    ]
+  },
+  NVDA: {
+    name: "NVIDIA",
+    type: "Equity",
+    weight: 12,
+    reference: 211.95,
+    bear: 160,
+    base: 270,
+    bull: 340,
+    conviction: 87,
+    scores: { momentum: 88, fundamentals: 90, liquidity: 96, risk: 58, narrative: 94 },
+    summary:
+      "NVDA is the AI infrastructure core of the equity book. The thesis is anchored in accelerated compute demand, data center scale, software ecosystem lock-in, and exceptional operating leverage.",
+    whyNow:
+      "Hyperscale AI capex remains the clearest durable demand pool in technology, and NVIDIA continues to sit at the center of compute, networking, and platform adoption.",
+    valuation:
+      "Base target is near the current external one-year target area and assumes continued data center growth with some valuation discipline after a major rerating.",
+    catalysts: ["Data center revenue growth", "Next-generation GPU cycle", "Networking attach", "Sovereign and enterprise AI demand"],
+    risks: ["Valuation compression", "AI capex digestion", "Customer concentration", "Custom silicon competition"],
+    invalidation: "AI infrastructure demand slows materially while margins or competitive position compress.",
+    monitor: ["Data center revenue", "Gross margin", "Hyperscaler capex", "Backlog and supply commentary"],
+    drivers: [
+      { id: "datacenter", label: "Data center growth", min: -20, max: 45, value: 18, unit: "%" },
+      { id: "platform", label: "Platform leverage", min: -10, max: 30, value: 11, unit: "%" },
+      { id: "valuationRisk", label: "Valuation haircut", min: 0, max: 45, value: 17, unit: "%" }
     ]
   }
 };
