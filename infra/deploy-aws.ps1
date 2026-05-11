@@ -21,10 +21,36 @@ function Test-AwsValue($Value) {
   return -not [string]::IsNullOrWhiteSpace($Value) -and $Value -ne "None" -and $Value -ne "null"
 }
 
+function Write-Utf8NoBom($Path, $Content) {
+  $Encoding = New-Object System.Text.UTF8Encoding $false
+  [System.IO.File]::WriteAllText($Path, $Content, $Encoding)
+}
+
+function Invoke-AwsText {
+  param([Parameter(ValueFromRemainingArguments = $true)][string[]]$AwsArgs)
+  $PreviousErrorActionPreference = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try {
+    $Output = & aws @AwsArgs 2>&1
+    $ExitCode = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $PreviousErrorActionPreference
+  }
+  if ($ExitCode -ne 0) {
+    throw (($Output | Out-String).Trim())
+  }
+  return (($Output | Out-String).Trim())
+}
+
+function Invoke-AwsJson {
+  param([Parameter(ValueFromRemainingArguments = $true)][string[]]$AwsArgs)
+  return ConvertFrom-AwsJson (Invoke-AwsText @AwsArgs)
+}
+
 $ProjectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $ProjectRoot
 
-$Account = ConvertFrom-AwsJson (aws sts get-caller-identity)
+$Account = Invoke-AwsJson sts get-caller-identity
 $AccountId = $Account.Account
 $BucketName = "scottcapital-tech-site-$AccountId"
 $RoleName = "scottcapital-quotes-lambda-role"
@@ -37,37 +63,37 @@ $OutputPath = Join-Path $ProjectRoot "aws-deploy-output.json"
 Write-Step "Ensuring S3 bucket $BucketName"
 $BucketExists = $true
 try {
-  aws s3api head-bucket --bucket $BucketName *> $null
+  Invoke-AwsText s3api head-bucket --bucket $BucketName | Out-Null
 } catch {
   $BucketExists = $false
 }
 
 if (-not $BucketExists) {
   if ($Region -eq "us-east-1") {
-    aws s3api create-bucket --bucket $BucketName --region $Region | Out-Null
+    Invoke-AwsText s3api create-bucket --bucket $BucketName --region $Region | Out-Null
   } else {
-    aws s3api create-bucket --bucket $BucketName --region $Region --create-bucket-configuration LocationConstraint=$Region | Out-Null
+    Invoke-AwsText s3api create-bucket --bucket $BucketName --region $Region --create-bucket-configuration LocationConstraint=$Region | Out-Null
   }
 }
 
-aws s3api put-public-access-block `
+Invoke-AwsText s3api put-public-access-block `
   --bucket $BucketName `
-  --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true | Out-Null
+  --public-access-block-configuration "BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true" | Out-Null
 
 Write-Step "Uploading static site assets"
-aws s3 cp .\index.html "s3://$BucketName/index.html" --content-type "text/html; charset=utf-8" --cache-control "no-store" | Out-Null
-aws s3 cp .\styles.css "s3://$BucketName/styles.css" --content-type "text/css; charset=utf-8" --cache-control "public,max-age=3600" | Out-Null
-aws s3 cp .\script.js "s3://$BucketName/script.js" --content-type "text/javascript; charset=utf-8" --cache-control "public,max-age=3600" | Out-Null
-aws s3 cp .\scott_capital.jpg "s3://$BucketName/scott_capital.jpg" --content-type "image/jpeg" --cache-control "public,max-age=86400" | Out-Null
+Invoke-AwsText s3 cp .\index.html "s3://$BucketName/index.html" --content-type "text/html; charset=utf-8" --cache-control "no-store" | Out-Null
+Invoke-AwsText s3 cp .\styles.css "s3://$BucketName/styles.css" --content-type "text/css; charset=utf-8" --cache-control "public,max-age=3600" | Out-Null
+Invoke-AwsText s3 cp .\script.js "s3://$BucketName/script.js" --content-type "text/javascript; charset=utf-8" --cache-control "public,max-age=3600" | Out-Null
+Invoke-AwsText s3 cp .\scott_capital.jpg "s3://$BucketName/scott_capital.jpg" --content-type "image/jpeg" --cache-control "public,max-age=86400" | Out-Null
 
 Write-Step "Ensuring Lambda execution role"
 $RoleArn = $null
 try {
-  $Role = ConvertFrom-AwsJson (aws iam get-role --role-name $RoleName)
+  $Role = Invoke-AwsJson iam get-role --role-name $RoleName
   $RoleArn = $Role.Role.Arn
 } catch {
   $AssumeRolePath = Join-Path $env:TEMP "scottcapital-lambda-trust.json"
-  @"
+  Write-Utf8NoBom $AssumeRolePath @"
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -80,11 +106,11 @@ try {
     }
   ]
 }
-"@ | Set-Content -LiteralPath $AssumeRolePath -Encoding utf8
+"@
 
-  $Role = ConvertFrom-AwsJson (aws iam create-role --role-name $RoleName --assume-role-policy-document "file://$AssumeRolePath")
+  $Role = Invoke-AwsJson iam create-role --role-name $RoleName --assume-role-policy-document "file://$AssumeRolePath"
   $RoleArn = $Role.Role.Arn
-  aws iam attach-role-policy --role-name $RoleName --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole | Out-Null
+  Invoke-AwsText iam attach-role-policy --role-name $RoleName --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole | Out-Null
   Start-Sleep -Seconds 12
 }
 
@@ -97,16 +123,17 @@ Compress-Archive -Path .\lambda\index.mjs -DestinationPath $ZipPath -Force
 
 $FunctionExists = $true
 try {
-  aws lambda get-function --function-name $FunctionName --region $Region *> $null
+  Invoke-AwsText lambda get-function --function-name $FunctionName --region $Region | Out-Null
 } catch {
   $FunctionExists = $false
 }
 
 if ($FunctionExists) {
-  aws lambda update-function-code --function-name $FunctionName --zip-file "fileb://$ZipPath" --region $Region | Out-Null
-  aws lambda update-function-configuration --function-name $FunctionName --runtime nodejs20.x --handler index.handler --timeout 10 --memory-size 256 --region $Region | Out-Null
+  Invoke-AwsText lambda update-function-code --function-name $FunctionName --zip-file "fileb://$ZipPath" --region $Region | Out-Null
+  Invoke-AwsText lambda wait function-updated --function-name $FunctionName --region $Region | Out-Null
+  Invoke-AwsText lambda update-function-configuration --function-name $FunctionName --runtime nodejs20.x --handler index.handler --timeout 10 --memory-size 256 --region $Region | Out-Null
 } else {
-  aws lambda create-function `
+  Invoke-AwsText lambda create-function `
     --function-name $FunctionName `
     --runtime nodejs20.x `
     --role $RoleArn `
@@ -118,19 +145,19 @@ if ($FunctionExists) {
     --region $Region | Out-Null
 }
 
-aws lambda wait function-updated --function-name $FunctionName --region $Region
+Invoke-AwsText lambda wait function-updated --function-name $FunctionName --region $Region | Out-Null
 
 $FunctionUrl = $null
 try {
-  $UrlConfig = ConvertFrom-AwsJson (aws lambda get-function-url-config --function-name $FunctionName --region $Region)
+  $UrlConfig = Invoke-AwsJson lambda get-function-url-config --function-name $FunctionName --region $Region
   $FunctionUrl = $UrlConfig.FunctionUrl
 } catch {
-  $UrlConfig = ConvertFrom-AwsJson (aws lambda create-function-url-config --function-name $FunctionName --auth-type NONE --cors AllowOrigins="*",AllowMethods="GET","OPTIONS" --region $Region)
+  $UrlConfig = Invoke-AwsJson lambda create-function-url-config --function-name $FunctionName --auth-type NONE --region $Region
   $FunctionUrl = $UrlConfig.FunctionUrl
 }
 
 try {
-  aws lambda add-permission `
+  Invoke-AwsText lambda add-permission `
     --function-name $FunctionName `
     --statement-id AllowFunctionUrlInvoke `
     --action lambda:InvokeFunctionUrl `
@@ -144,10 +171,10 @@ try {
 $FunctionUrlDomain = ([uri]$FunctionUrl).Host
 
 Write-Step "Ensuring CloudFront origin access control"
-$OacId = aws cloudfront list-origin-access-controls --query "OriginAccessControlList.Items[?Name=='$OacName'].Id | [0]" --output text
+$OacId = Invoke-AwsText cloudfront list-origin-access-controls --query "OriginAccessControlList.Items[?Name=='$OacName'].Id | [0]" --output text
 if (-not (Test-AwsValue $OacId)) {
   $OacConfigPath = Join-Path $env:TEMP "scottcapital-oac.json"
-  @"
+  Write-Utf8NoBom $OacConfigPath @"
 {
   "Name": "$OacName",
   "Description": "Scott Capital S3 origin access",
@@ -155,13 +182,13 @@ if (-not (Test-AwsValue $OacId)) {
   "SigningBehavior": "always",
   "OriginAccessControlOriginType": "s3"
 }
-"@ | Set-Content -LiteralPath $OacConfigPath -Encoding utf8
-  $Oac = ConvertFrom-AwsJson (aws cloudfront create-origin-access-control --origin-access-control-config "file://$OacConfigPath")
+"@
+  $Oac = Invoke-AwsJson cloudfront create-origin-access-control --origin-access-control-config "file://$OacConfigPath"
   $OacId = $Oac.OriginAccessControl.Id
 }
 
 Write-Step "Ensuring CloudFront distribution"
-$ExistingDistribution = ConvertFrom-AwsJson (aws cloudfront list-distributions --query "DistributionList.Items[?Comment=='$DistributionComment'] | [0]" --output json)
+$ExistingDistribution = Invoke-AwsJson cloudfront list-distributions --query "DistributionList.Items[?Comment=='$DistributionComment'] | [0]" --output json
 
 if ($ExistingDistribution) {
   $DistributionId = $ExistingDistribution.Id
@@ -169,7 +196,7 @@ if ($ExistingDistribution) {
 } else {
   $DistributionConfigPath = Join-Path $env:TEMP "scottcapital-cloudfront.json"
   $CallerReference = "scottcapital-$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
-  @"
+  Write-Utf8NoBom $DistributionConfigPath @"
 {
   "CallerReference": "$CallerReference",
   "Comment": "$DistributionComment",
@@ -228,7 +255,7 @@ if ($ExistingDistribution) {
       "Quantity": 0
     }
   },
-  "OrderedCacheBehaviors": {
+  "CacheBehaviors": {
     "Quantity": 1,
     "Items": [
       {
@@ -284,16 +311,16 @@ if ($ExistingDistribution) {
     "CloudFrontDefaultCertificate": true
   }
 }
-"@ | Set-Content -LiteralPath $DistributionConfigPath -Encoding utf8
+"@
 
-  $Distribution = ConvertFrom-AwsJson (aws cloudfront create-distribution --distribution-config "file://$DistributionConfigPath")
+  $Distribution = Invoke-AwsJson cloudfront create-distribution --distribution-config "file://$DistributionConfigPath"
   $DistributionId = $Distribution.Distribution.Id
   $CloudFrontDomain = $Distribution.Distribution.DomainName
 }
 
 Write-Step "Granting CloudFront read access to S3"
 $BucketPolicyPath = Join-Path $env:TEMP "scottcapital-bucket-policy.json"
-@"
+Write-Utf8NoBom $BucketPolicyPath @"
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -313,27 +340,27 @@ $BucketPolicyPath = Join-Path $env:TEMP "scottcapital-bucket-policy.json"
     }
   ]
 }
-"@ | Set-Content -LiteralPath $BucketPolicyPath -Encoding utf8
-aws s3api put-bucket-policy --bucket $BucketName --policy "file://$BucketPolicyPath" | Out-Null
+"@
+Invoke-AwsText s3api put-bucket-policy --bucket $BucketName --policy "file://$BucketPolicyPath" | Out-Null
 
 try {
-  aws cloudfront create-invalidation --distribution-id $DistributionId --paths "/*" | Out-Null
+  Invoke-AwsText cloudfront create-invalidation --distribution-id $DistributionId --paths "/*" | Out-Null
 } catch {
   Write-Host "CloudFront invalidation skipped." -ForegroundColor DarkYellow
 }
 
 Write-Step "Preparing Route 53 hosted zone and ACM certificate"
-$HostedZone = ConvertFrom-AwsJson (aws route53 list-hosted-zones-by-name --dns-name $DomainName --max-items 1 --query "HostedZones[?Name=='$DomainName.'] | [0]" --output json)
+$HostedZone = Invoke-AwsJson route53 list-hosted-zones-by-name --dns-name $DomainName --max-items 1 --query "HostedZones[?Name=='$DomainName.'] | [0]" --output json
 if (-not $HostedZone) {
-  $HostedZone = ConvertFrom-AwsJson (aws route53 create-hosted-zone --name $DomainName --caller-reference "scottcapital-$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())")
+  $HostedZone = Invoke-AwsJson route53 create-hosted-zone --name $DomainName --caller-reference "scottcapital-$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
   $HostedZoneId = $HostedZone.HostedZone.Id
 } else {
   $HostedZoneId = $HostedZone.Id
 }
 
-$CertificateArn = aws acm list-certificates --region us-east-1 --certificate-statuses PENDING_VALIDATION ISSUED --query "CertificateSummaryList[?DomainName=='$DomainName'].CertificateArn | [0]" --output text
+$CertificateArn = Invoke-AwsText acm list-certificates --region us-east-1 --certificate-statuses PENDING_VALIDATION ISSUED --query "CertificateSummaryList[?DomainName=='$DomainName'].CertificateArn | [0]" --output text
 if (-not (Test-AwsValue $CertificateArn)) {
-  $CertificateArn = aws acm request-certificate `
+  $CertificateArn = Invoke-AwsText acm request-certificate `
     --domain-name $DomainName `
     --subject-alternative-names $WwwDomain `
     --validation-method DNS `
@@ -343,7 +370,7 @@ if (-not (Test-AwsValue $CertificateArn)) {
   Start-Sleep -Seconds 8
 }
 
-$Certificate = ConvertFrom-AwsJson (aws acm describe-certificate --certificate-arn $CertificateArn --region us-east-1)
+$Certificate = Invoke-AwsJson acm describe-certificate --certificate-arn $CertificateArn --region us-east-1
 $ValidationChanges = @()
 foreach ($Option in $Certificate.Certificate.DomainValidationOptions) {
   if ($Option.ResourceRecord) {
@@ -361,11 +388,11 @@ foreach ($Option in $Certificate.Certificate.DomainValidationOptions) {
 
 if ($ValidationChanges.Count -gt 0) {
   $ValidationBatchPath = Join-Path $env:TEMP "scottcapital-validation-records.json"
-  @{ Changes = $ValidationChanges } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $ValidationBatchPath -Encoding utf8
-  aws route53 change-resource-record-sets --hosted-zone-id $HostedZoneId --change-batch "file://$ValidationBatchPath" | Out-Null
+  Write-Utf8NoBom $ValidationBatchPath (@{ Changes = $ValidationChanges } | ConvertTo-Json -Depth 10)
+  Invoke-AwsText route53 change-resource-record-sets --hosted-zone-id $HostedZoneId --change-batch "file://$ValidationBatchPath" | Out-Null
 }
 
-$HostedZoneDetails = ConvertFrom-AwsJson (aws route53 get-hosted-zone --id $HostedZoneId)
+$HostedZoneDetails = Invoke-AwsJson route53 get-hosted-zone --id $HostedZoneId
 $NameServers = @($HostedZoneDetails.DelegationSet.NameServers)
 
 $Output = [ordered]@{
@@ -384,7 +411,7 @@ $Output = [ordered]@{
   customDomainStatus = "Update registrar nameservers to Route 53, wait for ACM validation, then attach certificate and aliases."
 }
 
-$Output | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $OutputPath -Encoding utf8
+Write-Utf8NoBom $OutputPath ($Output | ConvertTo-Json -Depth 6)
 
 Write-Step "Deployment outputs"
 $Output | ConvertTo-Json -Depth 6
