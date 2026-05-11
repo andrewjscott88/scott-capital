@@ -82,10 +82,11 @@ Invoke-AwsText s3api put-public-access-block `
 
 Write-Step "Uploading static site assets"
 Invoke-AwsText s3 cp .\index.html "s3://$BucketName/index.html" --content-type "text/html; charset=utf-8" --cache-control "no-store" | Out-Null
-Invoke-AwsText s3 cp .\styles.css "s3://$BucketName/styles.css" --content-type "text/css; charset=utf-8" --cache-control "public,max-age=3600" | Out-Null
-Invoke-AwsText s3 cp .\script.js "s3://$BucketName/script.js" --content-type "text/javascript; charset=utf-8" --cache-control "public,max-age=3600" | Out-Null
+Invoke-AwsText s3 cp .\styles.css "s3://$BucketName/styles.css" --content-type "text/css; charset=utf-8" --cache-control "no-cache" | Out-Null
+Invoke-AwsText s3 cp .\script.js "s3://$BucketName/script.js" --content-type "text/javascript; charset=utf-8" --cache-control "no-cache" | Out-Null
 Invoke-AwsText s3 cp .\scott_capital.jpg "s3://$BucketName/scott_capital.jpg" --content-type "image/jpeg" --cache-control "public,max-age=86400" | Out-Null
 Invoke-AwsText s3 cp .\favicon.svg "s3://$BucketName/favicon.svg" --content-type "image/svg+xml" --cache-control "public,max-age=86400" | Out-Null
+Invoke-AwsText s3 cp .\brand-logo.svg "s3://$BucketName/brand-logo.svg" --content-type "image/svg+xml" --cache-control "public,max-age=86400" | Out-Null
 
 Write-Step "Ensuring Lambda execution role"
 $RoleArn = $null
