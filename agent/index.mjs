@@ -1,0 +1,359 @@
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+
+const bucketName = process.env.BUCKET_NAME;
+const stateKey = process.env.STATE_KEY || "agent-state.json";
+const region = process.env.AWS_REGION || "us-east-1";
+const s3 = new S3Client({ region });
+const candlesEdgeBaseUrl = normalizeBaseUrl(process.env.CANDLES_EDGE_BASE_URL || "");
+
+const book = {
+  BTC: { name: "Bitcoin", type: "Crypto", weight: 16, reference: 80880, bear: 62000, base: 108000, bull: 135000, conviction: 88, risk: 72, watch: "ETF flows and liquidity impulse" },
+  SOL: { name: "Solana", type: "Crypto", weight: 9, reference: 95.12, bear: 58, base: 132, bull: 185, conviction: 82, risk: 66, watch: "Network revenue and uptime stability" },
+  TSLA: { name: "Tesla", type: "Equity", weight: 12, reference: 428.35, bear: 290, base: 475, bull: 620, conviction: 74, risk: 58, watch: "Autonomy milestones and margin trajectory" },
+  MSTR: { name: "Strategy", type: "Equity", weight: 13, reference: 179.84, bear: 145, base: 340, bull: 520, conviction: 86, risk: 54, watch: "BTC NAV premium and capital-market access" },
+  SLV: { name: "iShares Silver Trust", type: "Commodity Trust", weight: 9, reference: 70.11, bear: 52, base: 84, bull: 105, conviction: 80, risk: 62, watch: "Gold/silver ratio and industrial metals demand" },
+  IAU: { name: "iShares Gold Trust", type: "Commodity Trust", weight: 10, reference: 89.25, bear: 76, base: 102, bull: 118, conviction: 78, risk: 74, watch: "Real yields, dollar trend, and central-bank demand" },
+  VNQ: { name: "Vanguard Real Estate ETF", type: "ETF", weight: 8, reference: 96.39, bear: 84, base: 108, bull: 122, conviction: 70, risk: 64, watch: "Long rates, REIT spreads, and CRE credit stress" },
+  PLTR: { name: "Palantir", type: "Equity", weight: 11, reference: 139.65, bear: 95, base: 181, bull: 255, conviction: 84, risk: 52, watch: "AI revenue growth and premium multiple durability" },
+  NVDA: { name: "NVIDIA", type: "Equity", weight: 12, reference: 211.95, bear: 160, base: 270, bull: 340, conviction: 87, risk: 58, watch: "AI infrastructure demand and data center margin durability" }
+};
+
+const equitySymbols = Object.entries(book)
+  .filter(([, position]) => position.type !== "Crypto")
+  .map(([symbol]) => symbol);
+
+async function fetchWithTimeout(url, timeoutMs = 7000) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: { "User-Agent": "ScottCapitalAgents/1.0" }
+    });
+    if (!response.ok) {
+      throw new Error(`${url} returned ${response.status}`);
+    }
+    return response;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function normalizeBaseUrl(value) {
+  return String(value || "").trim().replace(/\/+$/, "");
+}
+
+function isCryptoSymbol(symbol) {
+  return symbol === "BTC" || symbol === "SOL";
+}
+
+function normalizeCandlesEdgeQuote(symbol, payload) {
+  const raw = payload?.quote || payload;
+  const price = Number(raw?.price);
+  if (!Number.isFinite(price)) {
+    return null;
+  }
+
+  return {
+    symbol,
+    price,
+    changePct: Number.isFinite(Number(raw?.change_pct ?? raw?.changePct)) ? Number(raw.change_pct ?? raw.changePct) : null,
+    source: `Candles Edge ${raw?.source || "internal"}`,
+    stale: false
+  };
+}
+
+async function fetchCandlesEdgeQuote(symbol) {
+  if (!candlesEdgeBaseUrl) {
+    return null;
+  }
+
+  const path = isCryptoSymbol(symbol)
+    ? `/api/public/quote?asset=${encodeURIComponent(symbol)}&venue=binance`
+    : `/api/market/stock/quote?symbol=${encodeURIComponent(symbol)}`;
+  const response = await fetchWithTimeout(`${candlesEdgeBaseUrl}${path}`);
+  return normalizeCandlesEdgeQuote(symbol, await response.json());
+}
+
+async function fetchCandlesEdgeQuotes() {
+  if (!candlesEdgeBaseUrl) {
+    return {};
+  }
+
+  const results = await Promise.allSettled(Object.keys(book).map(fetchCandlesEdgeQuote));
+  const quotes = {};
+  for (const result of results) {
+    if (result.status === "fulfilled" && result.value) {
+      quotes[result.value.symbol] = result.value;
+    }
+  }
+  return quotes;
+}
+
+async function fetchCryptoQuotes() {
+  const url = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,solana&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true";
+  const response = await fetchWithTimeout(url);
+  const data = await response.json();
+  const quotes = {};
+
+  if (data.bitcoin?.usd) {
+    quotes.BTC = quote("BTC", data.bitcoin.usd, data.bitcoin.usd_24h_change, "CoinGecko");
+  }
+
+  if (data.solana?.usd) {
+    quotes.SOL = quote("SOL", data.solana.usd, data.solana.usd_24h_change, "CoinGecko");
+  }
+
+  return quotes;
+}
+
+function parseStooqCsv(csv) {
+  const [headerLine, ...lines] = csv.trim().split(/\r?\n/);
+  const headers = headerLine.split(",");
+  const quotes = {};
+
+  for (const line of lines) {
+    const values = line.split(",");
+    const row = Object.fromEntries(headers.map((header, index) => [header, values[index]]));
+    const symbol = row.Symbol?.replace(".US", "").toUpperCase();
+    const close = Number(row.Close);
+    const open = Number(row.Open);
+
+    if (!symbol || !Number.isFinite(close)) {
+      continue;
+    }
+
+    quotes[symbol] = quote(symbol, close, Number.isFinite(open) && open !== 0 ? ((close - open) / open) * 100 : null, "Stooq delayed quote");
+  }
+
+  return quotes;
+}
+
+async function fetchEquityQuotes() {
+  const symbols = equitySymbols.map((symbol) => `${symbol.toLowerCase()}.us`).join(",");
+  const url = `https://stooq.com/q/l/?s=${symbols}&f=sd2t2ohlcv&h&e=csv`;
+  const response = await fetchWithTimeout(url);
+  return parseStooqCsv(await response.text());
+}
+
+function quote(symbol, price, changePct, source) {
+  return {
+    symbol,
+    price: Number(price),
+    changePct: Number.isFinite(Number(changePct)) ? Number(changePct) : null,
+    source,
+    stale: false
+  };
+}
+
+async function gatherQuotes() {
+  const results = await Promise.allSettled([fetchCryptoQuotes(), fetchEquityQuotes(), fetchCandlesEdgeQuotes()]);
+  const liveQuotes = {};
+
+  for (const result of results) {
+    if (result.status === "fulfilled") {
+      Object.assign(liveQuotes, result.value);
+    }
+  }
+
+  return Object.fromEntries(
+    Object.entries(book).map(([symbol, position]) => [
+      symbol,
+      liveQuotes[symbol] || {
+        symbol,
+        price: position.reference,
+        changePct: null,
+        source: "Internal model reference",
+        stale: true
+      }
+    ])
+  );
+}
+
+function classifyPosition(symbol, position, quoteData) {
+  const targetGapPct = ((position.base - quoteData.price) / quoteData.price) * 100;
+  const bullGapPct = ((position.bull - quoteData.price) / quoteData.price) * 100;
+  const drawdownToBearPct = ((position.bear - quoteData.price) / quoteData.price) * 100;
+  const move = quoteData.changePct;
+
+  let signal = "Hold research cadence";
+  let priority = "normal";
+  let nextAction = `Monitor ${position.watch}.`;
+
+  if (quoteData.stale) {
+    signal = "Data freshness check";
+    priority = "watch";
+    nextAction = "Verify live market feed before taking portfolio action.";
+  } else if (targetGapPct >= 35 && position.conviction >= 82) {
+    signal = "Add-on research candidate";
+    priority = "high";
+    nextAction = "Prepare sizing memo and define invalidation level before adding risk.";
+  } else if (targetGapPct <= -10) {
+    signal = "Trim or hedge review";
+    priority = "high";
+    nextAction = "Review whether price has outrun base-case underwriting.";
+  } else if (Number.isFinite(move) && Math.abs(move) >= 5) {
+    signal = "Volatility review";
+    priority = "watch";
+    nextAction = "Check catalyst quality and confirm whether move changes target asymmetry.";
+  } else if (position.risk < 60) {
+    signal = "Risk map update";
+    priority = "watch";
+    nextAction = "Re-check downside path and exposure concentration.";
+  }
+
+  return {
+    symbol,
+    name: position.name,
+    price: round(quoteData.price, 2),
+    changePct: round(move, 2),
+    targetGapPct: round(targetGapPct, 1),
+    bullGapPct: round(bullGapPct, 1),
+    drawdownToBearPct: round(drawdownToBearPct, 1),
+    conviction: position.conviction,
+    signal,
+    priority,
+    nextAction,
+    source: quoteData.source,
+    stale: quoteData.stale
+  };
+}
+
+function buildActions(positionStates) {
+  const priorities = { high: 0, watch: 1, normal: 2 };
+  return Object.values(positionStates)
+    .filter((state) => state.priority !== "normal")
+    .sort((a, b) => priorities[a.priority] - priorities[b.priority] || b.targetGapPct - a.targetGapPct)
+    .slice(0, 6)
+    .map((state) => ({
+      agent: "Research Actions Agent",
+      symbol: state.symbol,
+      priority: state.priority,
+      title: `${state.symbol}: ${state.signal}`,
+      detail: state.nextAction
+    }));
+}
+
+function buildAlerts(positionStates) {
+  return Object.values(positionStates)
+    .filter((state) => state.priority === "high" || state.stale || Math.abs(state.changePct || 0) >= 5)
+    .slice(0, 6)
+    .map((state) => ({
+      agent: "Portfolio Risk Agent",
+      symbol: state.symbol,
+      severity: state.priority === "high" ? "high" : "watch",
+      title: state.stale ? `${state.symbol} data fallback` : `${state.symbol} ${state.signal}`,
+      detail: state.stale
+        ? `${state.symbol} is using internal model reference data.`
+        : `${state.targetGapPct}% to base target; ${state.drawdownToBearPct}% to bear case.`
+    }));
+}
+
+function buildPortfolio(positionStates) {
+  const weightedGap = Object.values(positionStates).reduce((total, state) => {
+    return total + (state.targetGapPct * book[state.symbol].weight) / 100;
+  }, 0);
+  const highPriorityCount = Object.values(positionStates).filter((state) => state.priority === "high").length;
+  const fallbackCount = Object.values(positionStates).filter((state) => state.stale).length;
+  const posture = highPriorityCount >= 3 ? "Active review" : fallbackCount >= 3 ? "Data validation" : "Normal monitoring";
+
+  return {
+    posture,
+    weightedBaseGapPct: round(weightedGap, 1),
+    highPriorityCount,
+    fallbackCount,
+    summary:
+      `${posture}: weighted base-case gap is ${round(weightedGap, 1)}% across the book with ${highPriorityCount} high-priority agent action${highPriorityCount === 1 ? "" : "s"}.`
+  };
+}
+
+function buildAgents(quotes, positionStates, actions, alerts) {
+  const liveCount = Object.values(quotes).filter((item) => !item.stale).length;
+  const candlesEdgeCount = Object.values(quotes).filter((item) => String(item.source || "").startsWith("Candles Edge")).length;
+  return [
+    {
+      name: "Market Context Agent",
+      status: liveCount > 0 ? "complete" : "fallback",
+      output: candlesEdgeBaseUrl
+        ? `Resolved ${candlesEdgeCount}/${Object.keys(book).length} inputs from Candles Edge; fallback feeds fill the rest.`
+        : `Resolved ${liveCount}/${Object.keys(book).length} live market inputs; fallback references fill the rest.`
+    },
+    {
+      name: "Portfolio Risk Agent",
+      status: "complete",
+      output: `${alerts.length} risk or volatility item${alerts.length === 1 ? "" : "s"} flagged for review.`
+    },
+    {
+      name: "Research Actions Agent",
+      status: "complete",
+      output: `${actions.length} action candidate${actions.length === 1 ? "" : "s"} generated from target gaps, conviction, and risk scores.`
+    },
+    {
+      name: "Site Publisher Agent",
+      status: bucketName ? "complete" : "local",
+      output: bucketName ? `Published ${stateKey} for the website to consume.` : "Generated agent state locally without S3 publishing."
+    }
+  ];
+}
+
+function round(value, digits) {
+  if (!Number.isFinite(value)) {
+    return null;
+  }
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor;
+}
+
+async function runInternalAgents() {
+  const generatedAt = new Date().toISOString();
+  const quotes = await gatherQuotes();
+  const positions = Object.fromEntries(
+    Object.entries(book).map(([symbol, position]) => [symbol, classifyPosition(symbol, position, quotes[symbol])])
+  );
+  const actions = buildActions(positions);
+  const alerts = buildAlerts(positions);
+  const portfolio = buildPortfolio(positions);
+  const agents = buildAgents(quotes, positions, actions, alerts);
+
+  return {
+    version: 1,
+    generatedAt,
+    cycleId: `sc-${generatedAt.replace(/[-:.TZ]/g, "").slice(0, 12)}`,
+    engine: "Eveningstar internal agents",
+    externalLlm: false,
+    dataSource: candlesEdgeBaseUrl ? "Candles Edge preferred" : "direct feeds preferred",
+    candlesEdgeConnected: Boolean(candlesEdgeBaseUrl),
+    portfolio,
+    agents,
+    actions,
+    alerts,
+    positions
+  };
+}
+
+async function publishState(state) {
+  if (!bucketName) {
+    return;
+  }
+
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: bucketName,
+      Key: stateKey,
+      Body: JSON.stringify(state, null, 2),
+      ContentType: "application/json; charset=utf-8",
+      CacheControl: "no-store"
+    })
+  );
+}
+
+export async function handler() {
+  const state = await runInternalAgents();
+  await publishState(state);
+
+  return {
+    statusCode: 200,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    body: JSON.stringify({ ok: true, generatedAt: state.generatedAt, actions: state.actions.length, alerts: state.alerts.length })
+  };
+}

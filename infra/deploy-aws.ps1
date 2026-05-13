@@ -1,6 +1,7 @@
 param(
   [string]$DomainName = "scottcapital.tech",
-  [string]$Region = "us-east-1"
+  [string]$Region = "us-east-1",
+  [string]$CandlesEdgeBaseUrl = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -50,11 +51,19 @@ function Invoke-AwsJson {
 $ProjectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $ProjectRoot
 
+if (-not $CandlesEdgeBaseUrl) {
+  $CandlesEdgeBaseUrl = $env:CANDLES_EDGE_BASE_URL
+}
+$CandlesEdgeBaseUrl = "$CandlesEdgeBaseUrl".Trim().TrimEnd("/")
+
 $Account = Invoke-AwsJson sts get-caller-identity
 $AccountId = $Account.Account
 $BucketName = "scottcapital-tech-site-$AccountId"
 $RoleName = "scottcapital-quotes-lambda-role"
 $FunctionName = "scottcapital-quotes-api"
+$AgentFunctionName = "scottcapital-agent-runner"
+$AgentRuleName = "scottcapital-agent-every-15m"
+$AgentStateKey = "agent-state.json"
 $OacName = "scottcapital-tech-oac"
 $DistributionComment = "Scott Capital production site"
 $WwwDomain = "www.$DomainName"
@@ -84,6 +93,7 @@ Write-Step "Uploading static site assets"
 Invoke-AwsText s3 cp .\index.html "s3://$BucketName/index.html" --content-type "text/html; charset=utf-8" --cache-control "no-store" | Out-Null
 Invoke-AwsText s3 cp .\styles.css "s3://$BucketName/styles.css" --content-type "text/css; charset=utf-8" --cache-control "no-cache" | Out-Null
 Invoke-AwsText s3 cp .\script.js "s3://$BucketName/script.js" --content-type "text/javascript; charset=utf-8" --cache-control "no-cache" | Out-Null
+Invoke-AwsText s3 cp .\agent-state.json "s3://$BucketName/$AgentStateKey" --content-type "application/json; charset=utf-8" --cache-control "no-store" | Out-Null
 Invoke-AwsText s3 cp .\scott_capital.jpg "s3://$BucketName/scott_capital.jpg" --content-type "image/jpeg" --cache-control "public,max-age=86400" | Out-Null
 Invoke-AwsText s3 cp .\favicon.svg "s3://$BucketName/favicon.svg" --content-type "image/svg+xml" --cache-control "public,max-age=86400" | Out-Null
 Invoke-AwsText s3 cp .\brand-logo.svg "s3://$BucketName/brand-logo.svg" --content-type "image/svg+xml" --cache-control "public,max-age=86400" | Out-Null
@@ -116,12 +126,40 @@ try {
   Start-Sleep -Seconds 12
 }
 
+Write-Step "Granting agent write access to site state"
+$AgentS3PolicyPath = Join-Path $env:TEMP "scottcapital-agent-s3-policy.json"
+Write-Utf8NoBom $AgentS3PolicyPath @"
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::$BucketName/$AgentStateKey"
+    }
+  ]
+}
+"@
+Invoke-AwsText iam put-role-policy --role-name $RoleName --policy-name ScottCapitalAgentStateWriter --policy-document "file://$AgentS3PolicyPath" | Out-Null
+
 Write-Step "Packaging and deploying Lambda quote API"
 $ZipPath = Join-Path $env:TEMP "scottcapital-quotes.zip"
 if (Test-Path $ZipPath) {
   Remove-Item -LiteralPath $ZipPath -Force
 }
 Compress-Archive -Path .\lambda\index.mjs -DestinationPath $ZipPath -Force
+
+$QuoteEnvPath = Join-Path $env:TEMP "scottcapital-quotes-env.json"
+Write-Utf8NoBom $QuoteEnvPath @"
+{
+  "Variables": {
+    "CANDLES_EDGE_BASE_URL": "$CandlesEdgeBaseUrl"
+  }
+}
+"@
 
 $FunctionExists = $true
 try {
@@ -133,7 +171,7 @@ try {
 if ($FunctionExists) {
   Invoke-AwsText lambda update-function-code --function-name $FunctionName --zip-file "fileb://$ZipPath" --region $Region | Out-Null
   Invoke-AwsText lambda wait function-updated --function-name $FunctionName --region $Region | Out-Null
-  Invoke-AwsText lambda update-function-configuration --function-name $FunctionName --runtime nodejs20.x --handler index.handler --timeout 10 --memory-size 256 --region $Region | Out-Null
+  Invoke-AwsText lambda update-function-configuration --function-name $FunctionName --runtime nodejs20.x --handler index.handler --timeout 10 --memory-size 256 --environment "file://$QuoteEnvPath" --region $Region | Out-Null
 } else {
   Invoke-AwsText lambda create-function `
     --function-name $FunctionName `
@@ -144,6 +182,7 @@ if ($FunctionExists) {
     --timeout 10 `
     --memory-size 256 `
     --architectures arm64 `
+    --environment "file://$QuoteEnvPath" `
     --region $Region | Out-Null
 }
 
@@ -170,7 +209,108 @@ try {
   Write-Host "Lambda Function URL permission already exists or is not required." -ForegroundColor DarkYellow
 }
 
+try {
+  Invoke-AwsText lambda add-permission `
+    --function-name $FunctionName `
+    --statement-id AllowPublicFunctionUrlInvoke `
+    --action lambda:InvokeFunction `
+    --principal "*" `
+    --invoked-via-function-url `
+    --region $Region | Out-Null
+} catch {
+  Write-Host "Lambda Function invoke permission already exists or is not required." -ForegroundColor DarkYellow
+}
+
 $FunctionUrlDomain = ([uri]$FunctionUrl).Host
+
+Write-Step "Packaging and deploying internal agent runner"
+$AgentZipPath = Join-Path $env:TEMP "scottcapital-agent-runner.zip"
+if (Test-Path $AgentZipPath) {
+  Remove-Item -LiteralPath $AgentZipPath -Force
+}
+Compress-Archive -Path .\agent\index.mjs -DestinationPath $AgentZipPath -Force
+
+$AgentEnvPath = Join-Path $env:TEMP "scottcapital-agent-env.json"
+Write-Utf8NoBom $AgentEnvPath @"
+{
+  "Variables": {
+    "BUCKET_NAME": "$BucketName",
+    "STATE_KEY": "$AgentStateKey",
+    "CANDLES_EDGE_BASE_URL": "$CandlesEdgeBaseUrl"
+  }
+}
+"@
+
+$AgentFunctionExists = $true
+try {
+  Invoke-AwsText lambda get-function --function-name $AgentFunctionName --region $Region | Out-Null
+} catch {
+  $AgentFunctionExists = $false
+}
+
+if ($AgentFunctionExists) {
+  Invoke-AwsText lambda update-function-code --function-name $AgentFunctionName --zip-file "fileb://$AgentZipPath" --region $Region | Out-Null
+  Invoke-AwsText lambda wait function-updated --function-name $AgentFunctionName --region $Region | Out-Null
+  Invoke-AwsText lambda update-function-configuration `
+    --function-name $AgentFunctionName `
+    --runtime nodejs20.x `
+    --handler index.handler `
+    --timeout 30 `
+    --memory-size 256 `
+    --environment "file://$AgentEnvPath" `
+    --region $Region | Out-Null
+} else {
+  Invoke-AwsText lambda create-function `
+    --function-name $AgentFunctionName `
+    --runtime nodejs20.x `
+    --role $RoleArn `
+    --handler index.handler `
+    --zip-file "fileb://$AgentZipPath" `
+    --timeout 30 `
+    --memory-size 256 `
+    --architectures arm64 `
+    --environment "file://$AgentEnvPath" `
+    --region $Region | Out-Null
+}
+
+Invoke-AwsText lambda wait function-updated --function-name $AgentFunctionName --region $Region | Out-Null
+$AgentFunctionArn = Invoke-AwsText lambda get-function --function-name $AgentFunctionName --region $Region --query "Configuration.FunctionArn" --output text
+
+Write-Step "Scheduling internal agents"
+$AgentRuleArn = Invoke-AwsText events put-rule `
+  --name $AgentRuleName `
+  --schedule-expression "rate(15 minutes)" `
+  --state ENABLED `
+  --description "Runs Scott Capital internal background agents" `
+  --region $Region `
+  --query RuleArn `
+  --output text
+
+try {
+  Invoke-AwsText lambda add-permission `
+    --function-name $AgentFunctionName `
+    --statement-id AllowEventBridgeInvokeScottCapitalAgent `
+    --action lambda:InvokeFunction `
+    --principal events.amazonaws.com `
+    --source-arn $AgentRuleArn `
+    --region $Region | Out-Null
+} catch {
+  Write-Host "Agent EventBridge permission already exists or is not required." -ForegroundColor DarkYellow
+}
+
+Invoke-AwsText events put-targets `
+  --rule $AgentRuleName `
+  --targets "Id=ScottCapitalAgent,Arn=$AgentFunctionArn" `
+  --region $Region | Out-Null
+
+Write-Step "Running internal agents once now"
+$AgentInvokeOutputPath = Join-Path $env:TEMP "scottcapital-agent-invoke.json"
+Invoke-AwsText lambda invoke `
+  --function-name $AgentFunctionName `
+  --cli-binary-format raw-in-base64-out `
+  --payload "{}" `
+  --region $Region `
+  $AgentInvokeOutputPath | Out-Null
 
 Write-Step "Ensuring CloudFront origin access control"
 $OacId = Invoke-AwsText cloudfront list-origin-access-controls --query "OriginAccessControlList.Items[?Name=='$OacName'].Id | [0]" --output text
@@ -261,7 +401,7 @@ if ($ExistingDistribution) {
     "Quantity": 1,
     "Items": [
       {
-        "PathPattern": "/api/*",
+        "PathPattern": "api/*",
         "TargetOriginId": "lambda-quotes-origin",
         "ViewerProtocolPolicy": "redirect-to-https",
         "AllowedMethods": {
@@ -403,6 +543,10 @@ $Output = [ordered]@{
   bucketName = $BucketName
   lambdaFunctionName = $FunctionName
   lambdaFunctionUrl = $FunctionUrl
+  agentFunctionName = $AgentFunctionName
+  agentScheduleRule = $AgentRuleName
+  agentStateUrl = "https://$CloudFrontDomain/$AgentStateKey"
+  candlesEdgeBaseUrlConfigured = Test-AwsValue $CandlesEdgeBaseUrl
   cloudFrontDistributionId = $DistributionId
   cloudFrontDomain = $CloudFrontDomain
   productionUrl = "https://$CloudFrontDomain"

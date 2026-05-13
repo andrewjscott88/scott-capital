@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "generatedAt": null,
+  "cycleId": "local-bootstrap",
+  "engine": "Eveningstar internal agents",
+  "externalLlm": false,
+  "dataSource": "Candles Edge preferred",
+  "candlesEdgeConnected": false,
+  "portfolio": {
+    "posture": "Preparing",
+    "weightedBaseGapPct": null,
+    "highPriorityCount": 0,
+    "fallbackCount": 0,
+    "summary": "Internal agents are waiting for the first scheduled production run."
+  },
+  "agents": [
+    {
+      "name": "Market Context Agent",
+      "status": "waiting",
+      "output": "Awaiting scheduled run."
+    },
+    {
+      "name": "Portfolio Risk Agent",
+      "status": "waiting",
+      "output": "Awaiting scheduled run."
+    },
+    {
+      "name": "Research Actions Agent",
+      "status": "waiting",
+      "output": "Awaiting scheduled run."
+    },
+    {
+      "name": "Site Publisher Agent",
+      "status": "waiting",
+      "output": "Awaiting scheduled run."
+    }
+  ],
+  "actions": [],
+  "alerts": [],
+  "positions": {}
+}

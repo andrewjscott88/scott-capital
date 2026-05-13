@@ -444,6 +444,7 @@ select {
 }
 
 .live-dashboard,
+.agent-ops-panel,
 .exposure-panel,
 .position-overview,
 .research-terminal,
@@ -486,6 +487,103 @@ select {
 .quote-card {
   min-height: 240px;
   padding: 22px;
+}
+
+.agent-ops-panel {
+  display: grid;
+  gap: 24px;
+}
+
+.agent-status-pill {
+  min-height: 38px;
+  border: 1px solid rgba(215, 166, 67, 0.44);
+  padding: 8px 12px;
+  color: var(--gold-soft);
+  background: rgba(3, 4, 6, 0.34);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.agent-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.1fr) repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+.agent-card {
+  min-height: 260px;
+  padding: 22px;
+  background: rgba(13, 17, 24, 0.9);
+}
+
+.agent-card > span,
+.agent-run-item span,
+.agent-list small,
+.agent-chip {
+  display: block;
+  color: var(--gold-soft);
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.agent-summary strong {
+  display: block;
+  margin-top: 18px;
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  line-height: 1.06;
+}
+
+.agent-summary p,
+.agent-card small,
+.agent-run-item p,
+.agent-list p {
+  color: var(--muted);
+}
+
+.agent-run-list,
+.agent-list {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 0;
+}
+
+.agent-run-item {
+  border-left: 2px solid rgba(22, 169, 236, 0.58);
+  padding-left: 12px;
+}
+
+.agent-run-item p,
+.agent-list p {
+  margin: 4px 0 0;
+}
+
+.agent-list {
+  padding: 0;
+  list-style: none;
+}
+
+.agent-list li {
+  border-left: 2px solid rgba(255, 255, 255, 0.18);
+  padding-left: 12px;
+}
+
+.agent-list li.high {
+  border-color: var(--red);
+}
+
+.agent-list li.watch {
+  border-color: var(--gold-soft);
+}
+
+.agent-chip {
+  margin-top: 12px;
+  color: var(--blue-bright);
+  letter-spacing: 0.08em;
 }
 
 .quote-card:hover,
@@ -1083,6 +1181,7 @@ select {
   .intro,
   .principles,
   .position-grid,
+  .agent-grid,
   .exposure-grid,
   .research-terminal,
   .model-lab-grid,

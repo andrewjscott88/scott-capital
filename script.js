@@ -236,6 +236,7 @@ const positions = {
 };
 
 let quotes = {};
+let agentState = null;
 let activeMemo = "BTC";
 let activeModel = "BTC";
 let modelState = {};
@@ -255,6 +256,14 @@ const quoteStatus = document.querySelector("[data-quote-status]");
 const quoteTime = document.querySelector("[data-quote-time]");
 const tickerTape = document.querySelector("[data-ticker-tape]");
 const refreshQuotesButton = document.querySelector("[data-refresh-quotes]");
+const agentHeroStatus = document.querySelector("[data-agent-hero-status]");
+const agentStatus = document.querySelector("[data-agent-status]");
+const agentPosture = document.querySelector("[data-agent-posture]");
+const agentSummary = document.querySelector("[data-agent-summary]");
+const agentUpdated = document.querySelector("[data-agent-updated]");
+const agentRunList = document.querySelector("[data-agent-run-list]");
+const agentActions = document.querySelector("[data-agent-actions]");
+const agentAlerts = document.querySelector("[data-agent-alerts]");
 
 function showView(targetId) {
   views.forEach((view) => {
@@ -287,6 +296,15 @@ function percent(value) {
   }
   const sign = value > 0 ? "+" : "";
   return `${sign}${value.toFixed(1)}%`;
+}
+
+function text(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 function getQuote(symbol) {
@@ -327,6 +345,7 @@ function renderQuotes() {
     .map((symbol) => {
       const quote = getQuote(symbol);
       const position = positions[symbol];
+      const agentPosition = agentState?.positions?.[symbol];
       const upside = targetUpside(symbol);
       const direction = Number.isFinite(quote.changePct) && quote.changePct < 0 ? "negative" : "positive";
       return `
@@ -347,6 +366,7 @@ function renderQuotes() {
             <span style="width: ${Math.max(4, Math.min(100, (quote.price / position.base) * 100))}%"></span>
           </div>
           <small>${quote.source || "Market data"}${quote.stale ? " fallback" : ""}</small>
+          ${agentPosition ? `<small class="agent-chip">${text(agentPosition.signal)}</small>` : ""}
         </article>
       `;
     })
@@ -432,6 +452,7 @@ function renderTerminalNav() {
 
 function renderTerminalDetail() {
   const position = positions[activeMemo];
+  const agentPosition = agentState?.positions?.[activeMemo];
   terminalDetail.innerHTML = `
     <p class="section-label">Research Terminal</p>
     <div class="memo-heading">
@@ -445,6 +466,14 @@ function renderTerminalDetail() {
       <article>
         <span>Executive Summary</span>
         <p>${position.summary}</p>
+      </article>
+      <article>
+        <span>Latest Agent Update</span>
+        <p>${
+          agentPosition
+            ? `${text(agentPosition.signal)}. ${text(agentPosition.nextAction)}`
+            : "Internal agents are waiting for the next production cycle."
+        }</p>
       </article>
       <article>
         <span>Why Now</span>
@@ -549,6 +578,71 @@ function renderModelLab() {
   `;
 }
 
+function renderAgentList(container, items, emptyLabel) {
+  if (!container) {
+    return;
+  }
+
+  if (!items?.length) {
+    container.innerHTML = `<li><p>${emptyLabel}</p></li>`;
+    return;
+  }
+
+  container.innerHTML = items
+    .map((item) => `
+      <li class="${text(item.priority || item.severity || "normal")}">
+        <small>${text(item.symbol || item.agent || "Agent")}</small>
+        <p><strong>${text(item.title || item.name)}</strong></p>
+        <p>${text(item.detail || item.output)}</p>
+      </li>
+    `)
+    .join("");
+}
+
+function renderAgentState() {
+  const state = agentState;
+  const portfolio = state?.portfolio;
+
+  if (agentHeroStatus) {
+    agentHeroStatus.textContent = portfolio?.posture || "Preparing internal agents";
+  }
+
+  if (agentStatus) {
+    agentStatus.textContent = state?.generatedAt
+      ? `${state.dataSource || "Internal data"} / ${state.cycleId}`
+      : "Waiting for agent cycle";
+  }
+
+  if (agentPosture) {
+    agentPosture.textContent = portfolio?.posture || "Preparing";
+  }
+
+  if (agentSummary) {
+    agentSummary.textContent = portfolio?.summary || "Internal agents are waiting for the first scheduled production run.";
+  }
+
+  if (agentUpdated) {
+    agentUpdated.textContent = state?.generatedAt
+      ? `Updated ${new Date(state.generatedAt).toLocaleString()}`
+      : "Not yet updated";
+  }
+
+  if (agentRunList) {
+    agentRunList.innerHTML = (state?.agents?.length ? state.agents : [])
+      .map((agent) => `
+        <div class="agent-run-item">
+          <span>${text(agent.status)}</span>
+          <p><strong>${text(agent.name)}</strong></p>
+          <p>${text(agent.output)}</p>
+        </div>
+      `)
+      .join("") || `<div class="agent-run-item"><span>Waiting</span><p>Internal agents are preparing.</p></div>`;
+  }
+
+  renderAgentList(agentActions, state?.actions, "No internal actions are currently queued.");
+  renderAgentList(agentAlerts, state?.alerts, "No risk alerts are currently active.");
+}
+
 function renderAll() {
   renderTickerTape();
   renderQuotes();
@@ -558,6 +652,7 @@ function renderAll() {
   renderTerminalDetail();
   renderModelSelector();
   renderModelLab();
+  renderAgentState();
 }
 
 async function loadQuotes() {
@@ -577,6 +672,20 @@ async function loadQuotes() {
     quotes = {};
     quoteStatus.textContent = "Model references";
     quoteTime.textContent = "Live quote refresh failed; using stored scenario references.";
+  }
+
+  renderAll();
+}
+
+async function loadAgentState() {
+  try {
+    const response = await fetch(`/agent-state.json?ts=${Date.now()}`, { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`Agent state returned ${response.status}`);
+    }
+    agentState = await response.json();
+  } catch (error) {
+    agentState = null;
   }
 
   renderAll();
@@ -623,3 +732,5 @@ document.addEventListener("input", (event) => {
 
 renderAll();
 loadQuotes();
+loadAgentState();
+window.setInterval(loadAgentState, 60000);

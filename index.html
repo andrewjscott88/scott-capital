@@ -12,7 +12,7 @@
     <meta property="og:image" content="scott_capital.jpg">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="alternate icon" type="image/jpeg" href="scott_capital.jpg">
-    <link rel="stylesheet" href="styles.css?v=20260511-logo-2">
+    <link rel="stylesheet" href="styles.css?v=20260513-agents-1">
     <script src="script.js" defer></script>
   </head>
   <body>
@@ -79,6 +79,10 @@
             <span>Target horizon</span>
             <strong>12-month bear/base/bull model</strong>
           </div>
+          <div>
+            <span>Agent loop</span>
+            <strong data-agent-hero-status>Preparing internal agents</strong>
+          </div>
         </aside>
       </section>
 
@@ -135,6 +139,36 @@
             <button class="small-action" type="button" data-refresh-quotes>Refresh Quotes</button>
           </div>
           <div class="quote-grid" id="quote-grid" aria-live="polite"></div>
+        </section>
+
+        <section class="agent-ops-panel" aria-labelledby="agent-ops-title">
+          <div class="section-head">
+            <div>
+              <p class="section-label">Internal Agents</p>
+              <h3 id="agent-ops-title">Background actions, alerts, and site updates.</h3>
+            </div>
+            <div class="agent-status-pill" data-agent-status>Waiting for agent cycle</div>
+          </div>
+          <div class="agent-grid">
+            <article class="agent-card agent-summary">
+              <span>Portfolio posture</span>
+              <strong data-agent-posture>Preparing</strong>
+              <p data-agent-summary>Internal agents are waiting for the first scheduled production run.</p>
+              <small data-agent-updated>Not yet updated</small>
+            </article>
+            <article class="agent-card">
+              <span>Agent desk</span>
+              <div class="agent-run-list" data-agent-run-list></div>
+            </article>
+            <article class="agent-card">
+              <span>Action queue</span>
+              <ul class="agent-list" data-agent-actions></ul>
+            </article>
+            <article class="agent-card">
+              <span>Risk alerts</span>
+              <ul class="agent-list" data-agent-alerts></ul>
+            </article>
+          </div>
         </section>
 
         <section class="exposure-panel" aria-labelledby="exposure-title">

@@ -11,6 +11,7 @@ const fallbackQuotes = {
 };
 
 const equitySymbols = ["TSLA", "MSTR", "SLV", "IAU", "VNQ", "PLTR", "NVDA"];
+const candlesEdgeBaseUrl = normalizeBaseUrl(process.env.CANDLES_EDGE_BASE_URL || "");
 
 function json(statusCode, payload) {
   return {
@@ -40,6 +41,57 @@ async function fetchWithTimeout(url, timeoutMs = 5000) {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function normalizeBaseUrl(value) {
+  return String(value || "").trim().replace(/\/+$/, "");
+}
+
+function isCryptoSymbol(symbol) {
+  return symbol === "BTC" || symbol === "SOL";
+}
+
+function normalizeCandlesEdgeQuote(symbol, payload) {
+  const raw = payload?.quote || payload;
+  const price = Number(raw?.price);
+  if (!Number.isFinite(price)) {
+    return null;
+  }
+
+  return {
+    symbol,
+    price,
+    changePct: Number.isFinite(Number(raw?.change_pct ?? raw?.changePct)) ? Number(raw.change_pct ?? raw.changePct) : null,
+    source: `Candles Edge ${raw?.source || "internal"}`,
+    stale: false
+  };
+}
+
+async function fetchCandlesEdgeQuote(symbol) {
+  if (!candlesEdgeBaseUrl) {
+    return null;
+  }
+
+  const path = isCryptoSymbol(symbol)
+    ? `/api/public/quote?asset=${encodeURIComponent(symbol)}&venue=binance`
+    : `/api/market/stock/quote?symbol=${encodeURIComponent(symbol)}`;
+  const response = await fetchWithTimeout(`${candlesEdgeBaseUrl}${path}`);
+  return normalizeCandlesEdgeQuote(symbol, await response.json());
+}
+
+async function fetchCandlesEdgeQuotes() {
+  if (!candlesEdgeBaseUrl) {
+    return {};
+  }
+
+  const results = await Promise.allSettled(Object.keys(fallbackQuotes).map(fetchCandlesEdgeQuote));
+  const quotes = {};
+  for (const result of results) {
+    if (result.status === "fulfilled" && result.value) {
+      quotes[result.value.symbol] = result.value;
+    }
+  }
+  return quotes;
 }
 
 async function fetchCryptoQuotes() {
@@ -151,7 +203,7 @@ async function fetchEquityQuotes() {
 }
 
 async function getQuotes() {
-  const results = await Promise.allSettled([fetchCryptoQuotes(), fetchEquityQuotes()]);
+  const results = await Promise.allSettled([fetchCryptoQuotes(), fetchEquityQuotes(), fetchCandlesEdgeQuotes()]);
   const liveQuotes = {};
 
   for (const result of results) {
