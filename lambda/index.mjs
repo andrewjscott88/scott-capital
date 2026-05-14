@@ -63,8 +63,20 @@ function normalizeCandlesEdgeQuote(symbol, payload) {
     price,
     changePct: Number.isFinite(Number(raw?.change_pct ?? raw?.changePct)) ? Number(raw.change_pct ?? raw.changePct) : null,
     source: `Candles Edge ${raw?.source || "internal"}`,
+    technical: {
+      supports: cleanLevels(raw?.supports),
+      resistances: cleanLevels(raw?.resistances),
+      updatedAt: raw?.updated_at || raw?.updatedAt || null
+    },
     stale: false
   };
+}
+
+function cleanLevels(values) {
+  if (!Array.isArray(values)) {
+    return [];
+  }
+  return values.map(Number).filter((value) => Number.isFinite(value) && value > 0).slice(0, 3);
 }
 
 async function fetchCandlesEdgeQuote(symbol) {

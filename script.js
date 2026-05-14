@@ -246,6 +246,7 @@ const navButtons = document.querySelectorAll(".nav-button");
 const views = document.querySelectorAll(".app-view");
 const quoteGrid = document.querySelector("#quote-grid");
 const positionGrid = document.querySelector("#position-grid");
+const technicalGrid = document.querySelector("#technical-grid");
 const terminalNav = document.querySelector("#terminal-nav");
 const terminalDetail = document.querySelector("#terminal-detail");
 const exposureBars = document.querySelector("#exposure-bars");
@@ -321,6 +322,83 @@ function getQuote(symbol) {
 function targetUpside(symbol) {
   const quote = getQuote(symbol);
   return ((positions[symbol].base - quote.price) / quote.price) * 100;
+}
+
+function numberOr(value, fallback) {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : fallback;
+}
+
+function cleanLevels(values) {
+  if (!Array.isArray(values)) {
+    return [];
+  }
+  return values.map(Number).filter((value) => Number.isFinite(value) && value > 0).slice(0, 3);
+}
+
+function buildFallbackTechnical(symbol) {
+  const position = positions[symbol];
+  const quote = getQuote(symbol);
+  const upside = targetUpside(symbol);
+  const move = quote.changePct;
+  const supports = cleanLevels(quote.technical?.supports)
+    .filter((level) => level < quote.price)
+    .sort((a, b) => b - a);
+  const resistances = cleanLevels(quote.technical?.resistances)
+    .filter((level) => level > quote.price)
+    .sort((a, b) => a - b);
+  const support = supports[0] || position.bear;
+  const resistance = resistances[0] || position.base;
+
+  let trend = "Neutral-positive";
+  if (Number.isFinite(move) && move >= 2) {
+    trend = "Bullish impulse";
+  } else if (Number.isFinite(move) && move <= -2) {
+    trend = "Pullback watch";
+  } else if (upside >= 25) {
+    trend = "Constructive setup";
+  } else if (upside < 0) {
+    trend = "Extended vs base";
+  }
+
+  let posture = "Balanced";
+  if (quote.price <= support * 1.03) {
+    posture = "Near support";
+  } else if (resistance > quote.price && quote.price >= resistance * 0.97) {
+    posture = "Testing resistance";
+  } else if (upside < 0) {
+    posture = "Above base target";
+  }
+
+  return {
+    trend,
+    posture,
+    support,
+    resistance,
+    stopReference: Math.max(position.bear, support * 0.97),
+    technicalTarget: resistance > quote.price ? resistance : position.base,
+    bearTarget: position.bear,
+    baseTarget: position.base,
+    bullTarget: position.bull,
+    source: supports.length || resistances.length ? "Candles Edge levels" : "Scott Capital model levels"
+  };
+}
+
+function getTechnical(symbol) {
+  const fallback = buildFallbackTechnical(symbol);
+  const technical = agentState?.positions?.[symbol]?.technical || {};
+  return {
+    trend: technical.trend || fallback.trend,
+    posture: technical.posture || fallback.posture,
+    support: numberOr(technical.support, fallback.support),
+    resistance: numberOr(technical.resistance, fallback.resistance),
+    stopReference: numberOr(technical.stopReference, fallback.stopReference),
+    technicalTarget: numberOr(technical.technicalTarget, fallback.technicalTarget),
+    bearTarget: numberOr(technical.bearTarget, fallback.bearTarget),
+    baseTarget: numberOr(technical.baseTarget, fallback.baseTarget),
+    bullTarget: numberOr(technical.bullTarget, fallback.bullTarget),
+    source: technical.source || fallback.source
+  };
 }
 
 function scoreClass(value) {
@@ -439,6 +517,77 @@ function renderPositionCards() {
     .join("");
 }
 
+function renderTechnicalGrid() {
+  technicalGrid.innerHTML = Object.entries(positions)
+    .map(([symbol, position]) => {
+      const quote = getQuote(symbol);
+      const technical = getTechnical(symbol);
+      const targetGap = ((technical.technicalTarget - quote.price) / quote.price) * 100;
+      const baseGap = targetUpside(symbol);
+      const direction = Number.isFinite(quote.changePct) && quote.changePct < 0 ? "negative" : "positive";
+      return `
+        <article class="technical-card reveal">
+          <div class="technical-card-top">
+            <div>
+              <span>${symbol}</span>
+              <h4>${position.name}</h4>
+            </div>
+            <strong class="${scoreClass(position.conviction)}">${position.conviction}</strong>
+          </div>
+          <div class="technical-price-row">
+            <div>
+              <span>Current price</span>
+              <strong>${money(quote.price)}</strong>
+            </div>
+            <div>
+              <span>Session move</span>
+              <strong class="${direction}">${Number.isFinite(quote.changePct) ? percent(quote.changePct) : "Model ref"}</strong>
+            </div>
+          </div>
+          <div class="technical-callout">
+            <span>${text(technical.trend)}</span>
+            <strong>${text(technical.posture)}</strong>
+          </div>
+          <div class="technical-levels" aria-label="${symbol} technical levels">
+            <div>
+              <span>Support</span>
+              <strong>${money(technical.support)}</strong>
+            </div>
+            <div>
+              <span>Resistance</span>
+              <strong>${money(technical.resistance)}</strong>
+            </div>
+            <div>
+              <span>Stop Ref</span>
+              <strong>${money(technical.stopReference)}</strong>
+            </div>
+            <div>
+              <span>Tech Target</span>
+              <strong>${money(technical.technicalTarget)}</strong>
+            </div>
+          </div>
+          <div class="technical-targets" aria-label="${symbol} price targets">
+            <div>
+              <span>Bear</span>
+              <strong>${money(technical.bearTarget)}</strong>
+            </div>
+            <div>
+              <span>Base</span>
+              <strong>${money(technical.baseTarget)}</strong>
+            </div>
+            <div>
+              <span>Bull</span>
+              <strong>${money(technical.bullTarget)}</strong>
+            </div>
+          </div>
+          <p>Technical target implies ${percent(targetGap)} versus the latest price; base case implies ${percent(baseGap)}.</p>
+          <small>${text(technical.source)}</small>
+        </article>
+      `;
+    })
+    .join("");
+}
+
 function renderTerminalNav() {
   terminalNav.innerHTML = Object.entries(positions)
     .map(([symbol, position]) => `
@@ -453,6 +602,7 @@ function renderTerminalNav() {
 function renderTerminalDetail() {
   const position = positions[activeMemo];
   const agentPosition = agentState?.positions?.[activeMemo];
+  const technical = getTechnical(activeMemo);
   terminalDetail.innerHTML = `
     <p class="section-label">Research Terminal</p>
     <div class="memo-heading">
@@ -474,6 +624,10 @@ function renderTerminalDetail() {
             ? `${text(agentPosition.signal)}. ${text(agentPosition.nextAction)}`
             : "Internal agents are waiting for the next production cycle."
         }</p>
+      </article>
+      <article>
+        <span>Technical Analysis</span>
+        <p>${text(technical.trend)} / ${text(technical.posture)}. Support sits near ${money(technical.support)}, resistance near ${money(technical.resistance)}, and the active technical target is ${money(technical.technicalTarget)}. Bear/base/bull targets remain ${money(technical.bearTarget)}, ${money(technical.baseTarget)}, and ${money(technical.bullTarget)}.</p>
       </article>
       <article>
         <span>Why Now</span>
@@ -648,6 +802,7 @@ function renderAll() {
   renderQuotes();
   renderExposure();
   renderPositionCards();
+  renderTechnicalGrid();
   renderTerminalNav();
   renderTerminalDetail();
   renderModelSelector();

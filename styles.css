@@ -287,7 +287,8 @@ select {
 .text-action:hover,
 .terminal-tab:hover,
 .position-card:hover,
-.quote-card:hover {
+.quote-card:hover,
+.technical-card:hover {
   transform: translateY(-2px);
 }
 
@@ -447,6 +448,7 @@ select {
 .agent-ops-panel,
 .exposure-panel,
 .position-overview,
+.technical-panel,
 .research-terminal,
 .model-lab {
   border: 1px solid var(--line);
@@ -464,6 +466,7 @@ select {
 
 .quote-grid,
 .position-grid,
+.technical-grid,
 .workflow-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -473,6 +476,7 @@ select {
 
 .quote-card,
 .position-card,
+.technical-card,
 .workflow-grid article {
   border: 1px solid var(--line);
   background:
@@ -588,6 +592,7 @@ select {
 
 .quote-card:hover,
 .position-card:hover,
+.technical-card:hover,
 .workflow-grid article:hover {
   border-color: rgba(215, 166, 67, 0.35);
 }
@@ -725,6 +730,137 @@ select {
   gap: 22px;
   min-height: 620px;
   padding: clamp(22px, 3vw, 32px);
+}
+
+.technical-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.technical-card {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-height: 500px;
+  padding: 22px;
+}
+
+.technical-card-top,
+.technical-price-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+}
+
+.technical-card-top span,
+.technical-price-row span,
+.technical-levels span,
+.technical-targets span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.technical-card-top span {
+  color: var(--gold-soft);
+}
+
+.technical-card h4 {
+  margin: 4px 0 0;
+  font-size: clamp(1.35rem, 2.6vw, 2rem);
+  line-height: 1.05;
+}
+
+.technical-card-top > strong {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid currentColor;
+  font-size: 0.86rem;
+}
+
+.technical-price-row {
+  align-items: end;
+}
+
+.technical-price-row strong {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(1.25rem, 2.8vw, 1.8rem);
+  line-height: 1;
+}
+
+.technical-callout {
+  border-left: 2px solid var(--gold-soft);
+  padding-left: 14px;
+}
+
+.technical-callout span {
+  display: block;
+  color: var(--gold-soft);
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.technical-callout strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+
+.technical-levels,
+.technical-targets {
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+.technical-levels {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.technical-targets {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.technical-levels div,
+.technical-targets div {
+  min-height: 86px;
+  padding: 14px;
+  background: rgba(3, 4, 6, 0.36);
+}
+
+.technical-levels strong,
+.technical-targets strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 1.08rem;
+}
+
+.technical-targets strong {
+  color: var(--gold-soft);
+}
+
+.technical-card p,
+.technical-card small {
+  margin: 0;
+  color: var(--muted);
+}
+
+.technical-card small {
+  color: var(--blue-bright);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .score-ring {
@@ -1171,6 +1307,7 @@ select {
 
 @media (max-width: 1180px) {
   .quote-grid,
+  .technical-grid,
   .workflow-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1301,6 +1438,9 @@ select {
   }
 
   .quote-grid,
+  .technical-grid,
+  .technical-levels,
+  .technical-targets,
   .target-strip,
   .scenario-row,
   .workflow-grid,
@@ -1312,6 +1452,10 @@ select {
   }
 
   .position-card {
+    min-height: auto;
+  }
+
+  .technical-card {
     min-height: auto;
   }
 }

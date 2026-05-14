@@ -59,8 +59,20 @@ function normalizeCandlesEdgeQuote(symbol, payload) {
     price,
     changePct: Number.isFinite(Number(raw?.change_pct ?? raw?.changePct)) ? Number(raw.change_pct ?? raw.changePct) : null,
     source: `Candles Edge ${raw?.source || "internal"}`,
+    technical: {
+      supports: cleanLevels(raw?.supports),
+      resistances: cleanLevels(raw?.resistances),
+      updatedAt: raw?.updated_at || raw?.updatedAt || null
+    },
     stale: false
   };
+}
+
+function cleanLevels(values) {
+  if (!Array.isArray(values)) {
+    return [];
+  }
+  return values.map(Number).filter((value) => Number.isFinite(value) && value > 0).slice(0, 3);
 }
 
 async function fetchCandlesEdgeQuote(symbol) {
@@ -175,6 +187,7 @@ function classifyPosition(symbol, position, quoteData) {
   const bullGapPct = ((position.bull - quoteData.price) / quoteData.price) * 100;
   const drawdownToBearPct = ((position.bear - quoteData.price) / quoteData.price) * 100;
   const move = quoteData.changePct;
+  const technical = buildTechnicalSetup(position, quoteData, targetGapPct);
 
   let signal = "Hold research cadence";
   let priority = "normal";
@@ -214,8 +227,57 @@ function classifyPosition(symbol, position, quoteData) {
     signal,
     priority,
     nextAction,
+    technical,
     source: quoteData.source,
     stale: quoteData.stale
+  };
+}
+
+function buildTechnicalSetup(position, quoteData, targetGapPct) {
+  const price = quoteData.price;
+  const supports = cleanLevels(quoteData.technical?.supports)
+    .filter((level) => level < price)
+    .sort((a, b) => b - a);
+  const resistances = cleanLevels(quoteData.technical?.resistances)
+    .filter((level) => level > price)
+    .sort((a, b) => a - b);
+  const support = supports[0] || position.bear;
+  const resistance = resistances[0] || position.base;
+  const technicalTarget = resistance > price ? resistance : position.base;
+  const stopReference = Math.max(position.bear, support * 0.97);
+  const move = quoteData.changePct;
+
+  let trend = "Neutral-positive";
+  if (Number.isFinite(move) && move >= 2) {
+    trend = "Bullish impulse";
+  } else if (Number.isFinite(move) && move <= -2) {
+    trend = "Pullback watch";
+  } else if (targetGapPct >= 25) {
+    trend = "Constructive setup";
+  } else if (targetGapPct < 0) {
+    trend = "Extended vs base";
+  }
+
+  let posture = "Balanced";
+  if (price <= support * 1.03) {
+    posture = "Near support";
+  } else if (resistance > price && price >= resistance * 0.97) {
+    posture = "Testing resistance";
+  } else if (targetGapPct < 0) {
+    posture = "Above base target";
+  }
+
+  return {
+    trend,
+    posture,
+    support: round(support, 2),
+    resistance: round(resistance, 2),
+    stopReference: round(stopReference, 2),
+    technicalTarget: round(technicalTarget, 2),
+    bearTarget: position.bear,
+    baseTarget: position.base,
+    bullTarget: position.bull,
+    source: supports.length || resistances.length ? "Candles Edge levels" : "Scott Capital model levels"
   };
 }
 
