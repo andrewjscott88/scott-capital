@@ -235,6 +235,72 @@ const positions = {
   }
 };
 
+const plainEnglish = {
+  BTC: {
+    what: "Bitcoin is a digital asset designed to be scarce, portable, and independent of any single company.",
+    whyOwn: "It gives the book direct exposure to digital scarcity and institutional crypto adoption.",
+    watch: "ETF demand, real interest rates, exchange balances, and whether buyers defend major support.",
+    changeMind: "The thesis weakens if liquidity dries up, ETF demand fades, or bitcoin breaks key support and cannot recover.",
+    risk: "Can drop fast when investors cut risk."
+  },
+  SOL: {
+    what: "Solana is a fast blockchain used for apps, trading, payments, and consumer crypto projects.",
+    whyOwn: "It adds high-upside crypto network exposure beyond bitcoin.",
+    watch: "Network usage, app revenue, outages, developer activity, and whether crypto risk appetite improves.",
+    changeMind: "The thesis weakens if the network becomes unreliable or app activity fails to grow.",
+    risk: "Higher upside, but higher volatility."
+  },
+  TSLA: {
+    what: "Tesla is an electric vehicle, energy storage, and autonomy company.",
+    whyOwn: "It gives the book exposure to autonomy, robotics, energy storage, and a large liquid technology stock.",
+    watch: "Vehicle margins, deliveries, energy growth, and visible progress in autonomy.",
+    changeMind: "The thesis weakens if margins fall while autonomy and energy catalysts fail to show progress.",
+    risk: "Needs strong execution to justify the valuation."
+  },
+  MSTR: {
+    what: "Strategy is a public company that effectively trades like leveraged bitcoin exposure.",
+    whyOwn: "It can amplify bitcoin upside when capital markets and investor demand are favorable.",
+    watch: "Bitcoin price, net asset value premium, debt, dilution, and capital raise terms.",
+    changeMind: "The thesis weakens if bitcoin falls and the stock loses its premium to bitcoin holdings.",
+    risk: "Moves harder than bitcoin in both directions."
+  },
+  SLV: {
+    what: "SLV is a trust that tracks silver prices.",
+    whyOwn: "It adds a metal with both inflation-hedge and industrial-demand characteristics.",
+    watch: "Silver momentum, the gold/silver ratio, real rates, and industrial metals demand.",
+    changeMind: "The thesis weakens if silver loses momentum while real rates rise and industrial demand cools.",
+    risk: "Commodity prices can swing sharply."
+  },
+  IAU: {
+    what: "IAU is a trust that tracks gold prices.",
+    whyOwn: "It gives the book defensive hard-asset exposure when confidence in paper assets weakens.",
+    watch: "Real yields, the dollar, central-bank buying, geopolitics, and gold ETF flows.",
+    changeMind: "The thesis weakens if gold breaks down even while macro risk remains elevated.",
+    risk: "A stronger dollar or higher real rates can pressure gold."
+  },
+  VNQ: {
+    what: "VNQ is an ETF holding real estate investment trusts.",
+    whyOwn: "It diversifies the book with property, income, and rate-sensitive real asset exposure.",
+    watch: "Long-term interest rates, REIT spreads, dividends, and commercial real estate stress.",
+    changeMind: "The thesis weakens if rates rise and real estate fundamentals deteriorate at the same time.",
+    risk: "Sensitive to interest rates and property-market stress."
+  },
+  PLTR: {
+    what: "Palantir is an AI software company serving government and commercial customers.",
+    whyOwn: "It gives the book direct exposure to enterprise AI adoption and operating leverage.",
+    watch: "Revenue growth, customer additions, margins, government demand, and AI platform adoption.",
+    changeMind: "The thesis weakens if growth slows while the stock still prices in exceptional execution.",
+    risk: "Strong business, but valuation risk is high."
+  },
+  NVDA: {
+    what: "NVIDIA sells the chips and systems powering much of modern AI infrastructure.",
+    whyOwn: "It is the core AI infrastructure exposure in the equity book.",
+    watch: "Data center revenue, margins, hyperscaler spending, supply, and custom chip competition.",
+    changeMind: "The thesis weakens if AI infrastructure demand slows or margins compress materially.",
+    risk: "Depends on continued AI spending."
+  }
+};
+
 let quotes = {};
 let agentState = null;
 let activeMemo = "BTC";
@@ -299,6 +365,10 @@ function percent(value) {
   return `${sign}${value.toFixed(1)}%`;
 }
 
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
 function text(value) {
   return String(value ?? "")
     .replaceAll("&", "&amp;")
@@ -322,6 +392,35 @@ function getQuote(symbol) {
 function targetUpside(symbol) {
   const quote = getQuote(symbol);
   return ((positions[symbol].base - quote.price) / quote.price) * 100;
+}
+
+function targetRangePosition(value, position) {
+  const range = position.bull - position.bear;
+  if (!Number.isFinite(value) || range <= 0) {
+    return 50;
+  }
+  return clamp(((value - position.bear) / range) * 100, 0, 100);
+}
+
+function renderTargetRange(symbol) {
+  const position = positions[symbol];
+  const quote = getQuote(symbol);
+  const current = targetRangePosition(quote.price, position);
+  const base = targetRangePosition(position.base, position);
+  return `
+    <div class="plain-target-range" style="--current:${current}%; --base:${base}%">
+      <div class="range-rail">
+        <span class="range-marker current" aria-label="${symbol} current price"></span>
+        <span class="range-marker base" aria-label="${symbol} base target"></span>
+      </div>
+      <div class="range-labels">
+        <span>Bear ${money(position.bear, true)}</span>
+        <span>Current ${money(quote.price, true)}</span>
+        <span>Base ${money(position.base, true)}</span>
+        <span>Bull ${money(position.bull, true)}</span>
+      </div>
+    </div>
+  `;
 }
 
 function numberOr(value, fallback) {
@@ -474,6 +573,7 @@ function renderPositionCards() {
     .map(([symbol, position]) => {
       const quote = getQuote(symbol);
       const upside = targetUpside(symbol);
+      const plain = plainEnglish[symbol];
       return `
         <article class="position-card reveal" data-symbol="${symbol}">
           <div class="position-topline">
@@ -503,6 +603,29 @@ function renderPositionCards() {
             <span>Bear ${money(position.bear, true)}</span>
             <span>Base ${money(position.base, true)}</span>
             <span>Bull ${money(position.bull, true)}</span>
+          </div>
+          ${renderTargetRange(symbol)}
+          <div class="plain-position-brief">
+            <div>
+              <span>What it is</span>
+              <p>${text(plain.what)}</p>
+            </div>
+            <div>
+              <span>Why we own it</span>
+              <p>${text(plain.whyOwn)}</p>
+            </div>
+            <div>
+              <span>What we watch</span>
+              <p>${text(plain.watch)}</p>
+            </div>
+            <div>
+              <span>What changes the mind</span>
+              <p>${text(plain.changeMind)}</p>
+            </div>
+          </div>
+          <div class="human-risk">
+            <span>Risk in human terms</span>
+            <strong>${text(plain.risk)}</strong>
           </div>
           <p>${position.summary}</p>
           <div class="mini-score-grid">
@@ -603,6 +726,7 @@ function renderTerminalDetail() {
   const position = positions[activeMemo];
   const agentPosition = agentState?.positions?.[activeMemo];
   const technical = getTechnical(activeMemo);
+  const plain = plainEnglish[activeMemo];
   terminalDetail.innerHTML = `
     <p class="section-label">Research Terminal</p>
     <div class="memo-heading">
@@ -618,6 +742,10 @@ function renderTerminalDetail() {
         <p>${position.summary}</p>
       </article>
       <article>
+        <span>Plain English</span>
+        <p>${text(plain.what)} ${text(plain.whyOwn)} The main risk: ${text(plain.risk)}</p>
+      </article>
+      <article>
         <span>Latest Agent Update</span>
         <p>${
           agentPosition
@@ -628,6 +756,10 @@ function renderTerminalDetail() {
       <article>
         <span>Technical Analysis</span>
         <p>${text(technical.trend)} / ${text(technical.posture)}. Support sits near ${money(technical.support)}, resistance near ${money(technical.resistance)}, and the active technical target is ${money(technical.technicalTarget)}. Bear/base/bull targets remain ${money(technical.bearTarget)}, ${money(technical.baseTarget)}, and ${money(technical.bullTarget)}.</p>
+      </article>
+      <article>
+        <span>What Could Change</span>
+        <p>${text(plain.changeMind)}</p>
       </article>
       <article>
         <span>Why Now</span>
