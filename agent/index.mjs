@@ -14,7 +14,6 @@ const book = {
   SLV: { name: "iShares Silver Trust", type: "Commodity Trust", weight: 9, reference: 70.11, bear: 52, base: 84, bull: 105, conviction: 80, risk: 62, watch: "Gold/silver ratio and industrial metals demand" },
   IAU: { name: "iShares Gold Trust", type: "Commodity Trust", weight: 10, reference: 89.25, bear: 76, base: 102, bull: 118, conviction: 78, risk: 74, watch: "Real yields, dollar trend, and central-bank demand" },
   VNQ: { name: "Vanguard Real Estate ETF", type: "ETF", weight: 8, reference: 96.39, bear: 84, base: 108, bull: 122, conviction: 70, risk: 64, watch: "Long rates, REIT spreads, and CRE credit stress" },
-  PLTR: { name: "Palantir", type: "Equity", weight: 11, reference: 139.65, bear: 95, base: 181, bull: 255, conviction: 84, risk: 52, watch: "AI revenue growth and premium multiple durability" },
   NVDA: { name: "NVIDIA", type: "Equity", weight: 12, reference: 211.95, bear: 160, base: 270, bull: 340, conviction: 87, risk: 58, watch: "AI infrastructure demand and data center margin durability" }
 };
 

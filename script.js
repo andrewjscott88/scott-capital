@@ -181,32 +181,6 @@ const positions = {
       { id: "creStress", label: "CRE stress haircut", min: 0, max: 30, value: 9, unit: "%" }
     ]
   },
-  PLTR: {
-    name: "Palantir",
-    type: "Equity",
-    weight: 11,
-    reference: 139.65,
-    bear: 95,
-    base: 181,
-    bull: 255,
-    conviction: 84,
-    scores: { momentum: 82, fundamentals: 78, liquidity: 86, risk: 52, narrative: 96 },
-    summary:
-      "PLTR is the purest enterprise AI software position in the book. The thesis centers on government durability, commercial adoption, and operating leverage from AI platform demand.",
-    whyNow:
-      "Revenue acceleration and AI demand give the company rare narrative strength, but the valuation requires constant evidence of durable growth.",
-    valuation:
-      "Base target tracks the external average target area while the bull case requires continued revenue acceleration and premium software multiples.",
-    catalysts: ["Commercial AI adoption", "Government contract expansion", "Margin leverage", "Defense and intelligence demand"],
-    risks: ["Valuation compression", "Growth deceleration", "Customer concentration", "AI software competition"],
-    invalidation: "Growth slows while valuation remains priced for exceptional execution.",
-    monitor: ["Revenue growth", "Net retention", "Commercial customer count", "Operating margin"],
-    drivers: [
-      { id: "aiAdoption", label: "AI adoption", min: -20, max: 45, value: 18, unit: "%" },
-      { id: "marginLeverage", label: "Margin leverage", min: -10, max: 25, value: 8, unit: "%" },
-      { id: "valuation", label: "Valuation haircut", min: 0, max: 45, value: 16, unit: "%" }
-    ]
-  },
   NVDA: {
     name: "NVIDIA",
     type: "Equity",
@@ -284,13 +258,6 @@ const plainEnglish = {
     watch: "Long-term interest rates, REIT spreads, dividends, and commercial real estate stress.",
     changeMind: "The thesis weakens if rates rise and real estate fundamentals deteriorate at the same time.",
     risk: "Sensitive to interest rates and property-market stress."
-  },
-  PLTR: {
-    what: "Palantir is an AI software company serving government and commercial customers.",
-    whyOwn: "It gives the book direct exposure to enterprise AI adoption and operating leverage.",
-    watch: "Revenue growth, customer additions, margins, government demand, and AI platform adoption.",
-    changeMind: "The thesis weakens if growth slows while the stock still prices in exceptional execution.",
-    risk: "Strong business, but valuation risk is high."
   },
   NVDA: {
     what: "NVIDIA sells the chips and systems powering much of modern AI infrastructure.",

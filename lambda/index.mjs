@@ -6,11 +6,10 @@ const fallbackQuotes = {
   SLV: { symbol: "SLV", price: 70.11, changePct: null, source: "Model reference", stale: true },
   IAU: { symbol: "IAU", price: 89.25, changePct: null, source: "Model reference", stale: true },
   VNQ: { symbol: "VNQ", price: 96.39, changePct: null, source: "Model reference", stale: true },
-  PLTR: { symbol: "PLTR", price: 139.65, changePct: null, source: "Model reference", stale: true },
   NVDA: { symbol: "NVDA", price: 211.95, changePct: null, source: "Model reference", stale: true }
 };
 
-const equitySymbols = ["TSLA", "MSTR", "SLV", "IAU", "VNQ", "PLTR", "NVDA"];
+const equitySymbols = ["TSLA", "MSTR", "SLV", "IAU", "VNQ", "NVDA"];
 const candlesEdgeBaseUrl = normalizeBaseUrl(process.env.CANDLES_EDGE_BASE_URL || "");
 
 function json(statusCode, payload) {
