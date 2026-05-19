@@ -124,6 +124,11 @@ select {
 }
 
 .nav-button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   transition: color 160ms ease;
 }
@@ -1342,6 +1347,7 @@ select {
 
 .workspace-main {
   min-width: 0;
+  scroll-margin-top: 104px;
 }
 
 .workspace-copy {
@@ -1619,7 +1625,10 @@ select {
 }
 
 .footer a {
+  display: inline-flex;
   width: fit-content;
+  min-height: 40px;
+  align-items: center;
   border-bottom: 1px solid rgba(215, 166, 67, 0.65);
   color: var(--gold-soft);
   font-size: clamp(1rem, 2vw, 1.24rem);
@@ -1725,7 +1734,9 @@ select {
 }
 
 @media (max-width: 680px) {
-  .app-view {
+  .app-view,
+  .workspace-main,
+  #terminal-title {
     scroll-margin-top: 188px;
   }
 
