@@ -269,6 +269,7 @@ const plainEnglish = {
 };
 
 let quotes = {};
+let quotesReady = false;
 let agentState = null;
 let activeMemo = "BTC";
 let activeModel = "BTC";
@@ -357,6 +358,17 @@ function text(value) {
 
 function getQuote(symbol) {
   const position = positions[symbol];
+  if (!quotesReady && !quotes[symbol]) {
+    return {
+      symbol,
+      price: position.reference,
+      changePct: null,
+      source: "Loading market data",
+      stale: false,
+      loading: true
+    };
+  }
+
   return quotes[symbol] || {
     symbol,
     price: position.reference,
@@ -364,6 +376,24 @@ function getQuote(symbol) {
     source: "Model reference",
     stale: true
   };
+}
+
+function quotePriceLabel(quote) {
+  return quote.loading ? "Loading" : money(quote.price);
+}
+
+function quoteChangeLabel(quote) {
+  if (quote.loading) {
+    return "syncing";
+  }
+  return Number.isFinite(quote.changePct) ? percent(quote.changePct) : "Model ref";
+}
+
+function quoteSourceLabel(quote) {
+  if (quote.loading) {
+    return "Loading market data";
+  }
+  return `${quote.source || "Market data"}${quote.stale ? " fallback" : ""}`;
 }
 
 function targetUpside(symbol) {
@@ -384,6 +414,7 @@ function renderTargetRange(symbol) {
   const quote = getQuote(symbol);
   const current = targetRangePosition(quote.price, position);
   const base = targetRangePosition(position.base, position);
+  const currentLabel = quote.loading ? "Loading" : money(quote.price, true);
   return `
     <div class="plain-target-range" style="--current:${current}%; --base:${base}%">
       <div class="range-rail">
@@ -392,7 +423,7 @@ function renderTargetRange(symbol) {
       </div>
       <div class="range-labels">
         <span>Bear ${money(position.bear, true)}</span>
-        <span>Current ${money(quote.price, true)}</span>
+        <span>Current ${currentLabel}</span>
         <span>Base ${money(position.base, true)}</span>
         <span>Bull ${money(position.bull, true)}</span>
       </div>
@@ -487,9 +518,9 @@ function renderTickerTape() {
   tickerTape.innerHTML = Object.keys(positions)
     .map((symbol) => {
       const quote = getQuote(symbol);
-      const change = Number.isFinite(quote.changePct) ? percent(quote.changePct) : "model ref";
+      const change = quote.loading ? "syncing" : Number.isFinite(quote.changePct) ? percent(quote.changePct) : "model ref";
       const direction = Number.isFinite(quote.changePct) && quote.changePct < 0 ? "negative" : "positive";
-      return `<span><b>${symbol}</b> ${money(quote.price)} <em class="${direction}">${change}</em></span>`;
+      return `<span><b>${symbol}</b> ${quotePriceLabel(quote)} <em class="${direction}">${change}</em></span>`;
     })
     .join("");
 }
@@ -502,6 +533,7 @@ function renderQuotes() {
       const agentPosition = agentState?.positions?.[symbol];
       const upside = targetUpside(symbol);
       const direction = Number.isFinite(quote.changePct) && quote.changePct < 0 ? "negative" : "positive";
+      const targetGap = quote.loading ? "Target gap syncing" : `Target gap ${percent(upside)}`;
       return `
         <article class="quote-card reveal">
           <div class="quote-card-top">
@@ -511,15 +543,15 @@ function renderQuotes() {
             </div>
             <strong class="${scoreClass(position.conviction)}">${position.conviction}</strong>
           </div>
-          <div class="quote-price">${money(quote.price)}</div>
+          <div class="quote-price">${quotePriceLabel(quote)}</div>
           <div class="quote-meta">
-            <span class="${direction}">${Number.isFinite(quote.changePct) ? percent(quote.changePct) : "Model ref"}</span>
-            <span>Target gap ${percent(upside)}</span>
+            <span class="${direction}">${quoteChangeLabel(quote)}</span>
+            <span>${targetGap}</span>
           </div>
           <div class="target-meter" aria-label="${symbol} target progress">
             <span style="width: ${Math.max(4, Math.min(100, (quote.price / position.base) * 100))}%"></span>
           </div>
-          <small>${quote.source || "Market data"}${quote.stale ? " fallback" : ""}</small>
+          <small>${quoteSourceLabel(quote)}</small>
           ${agentPosition ? `<small class="agent-chip">${text(agentPosition.signal)}</small>` : ""}
         </article>
       `;
@@ -528,8 +560,9 @@ function renderQuotes() {
 }
 
 function renderExposure() {
-  exposureBars.innerHTML = Object.entries(positions)
-    .map(([symbol, position]) => `
+  const totalWeight = Object.values(positions).reduce((total, position) => total + position.weight, 0);
+  const reserveWeight = Math.max(0, 100 - totalWeight);
+  const positionRows = Object.entries(positions).map(([symbol, position]) => `
       <article>
         <div>
           <strong>${symbol}</strong>
@@ -537,8 +570,20 @@ function renderExposure() {
         </div>
         <div class="bar"><span style="width: ${position.weight}%"></span></div>
       </article>
-    `)
-    .join("");
+    `);
+  const reserveRow = reserveWeight
+    ? `
+      <article>
+        <div>
+          <strong>Reserve</strong>
+          <span>Cash / reserve / ${reserveWeight}% unallocated flexibility</span>
+        </div>
+        <div class="bar"><span style="width: ${reserveWeight}%"></span></div>
+      </article>
+    `
+    : "";
+
+  exposureBars.innerHTML = [...positionRows, reserveRow].join("");
 }
 
 function listItems(items) {
@@ -568,7 +613,10 @@ function workspaceHeading(label, title, copy, actionLabel = "Open Live Book") {
 function renderPipelinePanel() {
   const symbols = Object.keys(positions);
   const averageConviction = Math.round(average(Object.values(positions).map((position) => position.conviction)));
-  const liveCount = symbols.filter((symbol) => !getQuote(symbol).stale).length;
+  const liveCount = symbols.filter((symbol) => {
+    const quote = getQuote(symbol);
+    return !quote.stale && !quote.loading;
+  }).length;
 
   return `
     ${workspaceHeading(
@@ -669,7 +717,7 @@ function renderMemosPanel() {
                 </div>
                 <div>
                   <span>Target Gap</span>
-                  <strong>${percent(targetUpside(symbol))}</strong>
+                  <strong>${quote.loading ? "Syncing" : percent(targetUpside(symbol))}</strong>
                 </div>
               </div>
               <div class="workspace-note">
@@ -680,7 +728,7 @@ function renderMemosPanel() {
                 <span>Main catalyst</span>
                 <p>${text(position.catalysts[0])}</p>
               </div>
-              <small>${text(quote.source || "Market data")}${quote.stale ? " fallback" : ""}</small>
+              <small>${text(quoteSourceLabel(quote))}</small>
               <button class="text-action" type="button" data-memo-symbol="${symbol}">Open memo</button>
             </article>
           `;
@@ -764,7 +812,7 @@ function renderRiskPanel() {
 
 function renderDataRoomPanel() {
   const symbols = Object.keys(positions);
-  const sources = Array.from(new Set(symbols.map((symbol) => getQuote(symbol).source || "Market data")));
+  const sources = Array.from(new Set(symbols.map((symbol) => quoteSourceLabel(getQuote(symbol)))));
   const stateUpdated = agentState?.generatedAt ? new Date(agentState.generatedAt).toLocaleString() : "Waiting for first cycle";
 
   return `
@@ -826,9 +874,9 @@ function renderDataRoomPanel() {
           return `
             <div class="table-row" role="row">
               <span role="cell"><strong>${symbol}</strong><small>${text(positions[symbol].name)}</small></span>
-              <span role="cell">Quote ${money(quote.price)} / Support ${money(technical.support)} / Target ${money(technical.technicalTarget)}</span>
-              <span role="cell">${quote.stale ? "Reference" : "Live"}</span>
-              <span role="cell">${text(quote.source || technical.source)}</span>
+              <span role="cell">Quote ${quotePriceLabel(quote)} / Support ${money(technical.support)} / Target ${money(technical.technicalTarget)}</span>
+              <span role="cell">${quote.loading ? "Syncing" : quote.stale ? "Reference" : "Live"}</span>
+              <span role="cell">${text(quote.loading ? "Loading market data" : quote.source || technical.source)}</span>
             </div>
           `;
         })
@@ -872,6 +920,7 @@ function renderPositionCards() {
       const quote = getQuote(symbol);
       const upside = targetUpside(symbol);
       const plain = plainEnglish[symbol];
+      const targetGap = quote.loading ? "Syncing" : percent(upside);
       return `
         <article class="position-card reveal" data-symbol="${symbol}">
           <div class="position-topline">
@@ -886,7 +935,7 @@ function renderPositionCards() {
           <div class="target-strip">
             <div>
               <span>Live / Ref</span>
-              <strong>${money(quote.price)}</strong>
+              <strong>${quotePriceLabel(quote)}</strong>
             </div>
             <div>
               <span>Base Target</span>
@@ -894,7 +943,7 @@ function renderPositionCards() {
             </div>
             <div>
               <span>Target Gap</span>
-              <strong>${percent(upside)}</strong>
+              <strong>${targetGap}</strong>
             </div>
           </div>
           <div class="scenario-row" aria-label="${position.name} scenarios">
@@ -946,6 +995,9 @@ function renderTechnicalGrid() {
       const targetGap = ((technical.technicalTarget - quote.price) / quote.price) * 100;
       const baseGap = targetUpside(symbol);
       const direction = Number.isFinite(quote.changePct) && quote.changePct < 0 ? "negative" : "positive";
+      const targetGapCopy = quote.loading
+        ? "Technical target is syncing with the latest market feed."
+        : `Technical target implies ${percent(targetGap)} versus the latest price; base case implies ${percent(baseGap)}.`;
       return `
         <article class="technical-card reveal">
           <div class="technical-card-top">
@@ -958,11 +1010,11 @@ function renderTechnicalGrid() {
           <div class="technical-price-row">
             <div>
               <span>Current price</span>
-              <strong>${money(quote.price)}</strong>
+              <strong>${quotePriceLabel(quote)}</strong>
             </div>
             <div>
               <span>Session move</span>
-              <strong class="${direction}">${Number.isFinite(quote.changePct) ? percent(quote.changePct) : "Model ref"}</strong>
+              <strong class="${direction}">${quoteChangeLabel(quote)}</strong>
             </div>
           </div>
           <div class="technical-callout">
@@ -1001,8 +1053,8 @@ function renderTechnicalGrid() {
               <strong>${money(technical.bullTarget)}</strong>
             </div>
           </div>
-          <p>Technical target implies ${percent(targetGap)} versus the latest price; base case implies ${percent(baseGap)}.</p>
-          <small>${text(technical.source)}</small>
+          <p>${targetGapCopy}</p>
+          <small>${text(quote.loading ? "Loading market data" : technical.source)}</small>
         </article>
       `;
     })
@@ -1153,7 +1205,7 @@ function renderModelLab() {
   modelOutput.innerHTML = `
     <span>Modeled Target</span>
     <strong>${money(modeledTarget)}</strong>
-    <small>${percent(modeledUpside)} versus current ${money(quote.price)}</small>
+    <small>${quote.loading ? "Syncing current market price" : `${percent(modeledUpside)} versus current ${money(quote.price)}`}</small>
     <div class="scenario-ladder">
       <span>Bear ${money(position.bear)}</span>
       <span>Base ${money(position.base)}</span>
@@ -1262,10 +1314,12 @@ async function loadQuotes() {
     }
     const payload = await response.json();
     quotes = payload.quotes || {};
+    quotesReady = true;
     quoteStatus.textContent = payload.live ? "Live quotes" : "Fallback quotes";
     quoteTime.textContent = `Updated ${new Date(payload.updatedAt).toLocaleString()}`;
   } catch (error) {
     quotes = {};
+    quotesReady = true;
     quoteStatus.textContent = "Model references";
     quoteTime.textContent = "Live quote refresh failed; using stored scenario references.";
   }

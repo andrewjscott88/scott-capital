@@ -15,7 +15,7 @@ Open `http://localhost:8081`.
 - Static assets: Amazon S3
 - CDN/HTTPS/routing: Amazon CloudFront
 - Quote API: AWS Lambda Function URL behind CloudFront `/api/*`
-- Internal agents: scheduled AWS Lambda writing `agent-state.json` to S3
+- Market intelligence: scheduled AWS Lambda writing `agent-state.json` to S3
 - Preferred data source: Candles Edge via `CANDLES_EDGE_BASE_URL`
 - DNS: Route 53 hosted zone for `scottcapital.tech`
 

@@ -143,8 +143,49 @@ function parseStooqCsv(csv) {
 async function fetchEquityQuotes() {
   const symbols = equitySymbols.map((symbol) => `${symbol.toLowerCase()}.us`).join(",");
   const url = `https://stooq.com/q/l/?s=${symbols}&f=sd2t2ohlcv&h&e=csv`;
+  let quotes = {};
+
+  try {
+    const response = await fetchWithTimeout(url);
+    quotes = parseStooqCsv(await response.text());
+  } catch (error) {
+    quotes = {};
+  }
+
+  const missingSymbols = equitySymbols.filter((symbol) => !quotes[symbol]);
+  const yahooResults = await Promise.allSettled(missingSymbols.map(fetchYahooQuote));
+  for (const result of yahooResults) {
+    if (result.status === "fulfilled" && result.value) {
+      quotes[result.value.symbol] = result.value;
+    }
+  }
+
+  return quotes;
+}
+
+async function fetchYahooQuote(symbol) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?range=1d&interval=1m`;
   const response = await fetchWithTimeout(url);
-  return parseStooqCsv(await response.text());
+  const data = await response.json();
+  const result = data.chart?.result?.[0];
+  const meta = result?.meta;
+
+  if (!meta) {
+    return null;
+  }
+
+  const price = Number(meta.regularMarketPrice || meta.previousClose);
+  const previousClose = Number(meta.previousClose || meta.chartPreviousClose);
+  if (!Number.isFinite(price)) {
+    return null;
+  }
+
+  return quote(
+    symbol,
+    price,
+    Number.isFinite(previousClose) && previousClose !== 0 ? ((price - previousClose) / previousClose) * 100 : null,
+    "Yahoo Finance chart"
+  );
 }
 
 function quote(symbol, price, changePct, source) {
@@ -193,9 +234,9 @@ function classifyPosition(symbol, position, quoteData) {
   let nextAction = `Monitor ${position.watch}.`;
 
   if (quoteData.stale) {
-    signal = "Data freshness check";
+    signal = "Market feed review";
     priority = "watch";
-    nextAction = "Verify live market feed before taking portfolio action.";
+    nextAction = "Confirm live market feed before taking portfolio action.";
   } else if (targetGapPct >= 35 && position.conviction >= 82) {
     signal = "Add-on research candidate";
     priority = "high";
@@ -303,7 +344,7 @@ function buildAlerts(positionStates) {
       agent: "Risk lens",
       symbol: state.symbol,
       severity: state.priority === "high" ? "high" : "watch",
-      title: state.stale ? `${state.symbol} data fallback` : `${state.symbol} ${state.signal}`,
+      title: state.stale ? `${state.symbol} reference feed` : `${state.symbol} ${state.signal}`,
       detail: state.stale
         ? `${state.symbol} is using Scott Capital model reference data.`
         : `${state.targetGapPct}% to base target; ${state.drawdownToBearPct}% to bear case.`
@@ -329,15 +370,17 @@ function buildPortfolio(positionStates) {
 }
 
 function buildAgents(quotes, positionStates, actions, alerts) {
+  const totalCount = Object.keys(book).length;
   const liveCount = Object.values(quotes).filter((item) => !item.stale).length;
   const candlesEdgeCount = Object.values(quotes).filter((item) => String(item.source || "").startsWith("Candles Edge")).length;
+  const referenceCount = totalCount - liveCount;
   return [
     {
       name: "Market context",
       status: liveCount > 0 ? "complete" : "fallback",
-      output: candlesEdgeBaseUrl
-        ? `Resolved ${candlesEdgeCount}/${Object.keys(book).length} inputs from Candles Edge; fallback feeds fill the rest.`
-        : `Resolved ${liveCount}/${Object.keys(book).length} live market inputs; fallback references fill the rest.`
+      output: referenceCount
+        ? `Resolved ${liveCount}/${totalCount} live market inputs; ${referenceCount} still use Scott Capital model references.`
+        : `Resolved ${liveCount}/${totalCount} live market inputs; Candles Edge supplied ${candlesEdgeCount}.`
     },
     {
       name: "Risk lens",

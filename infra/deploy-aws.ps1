@@ -223,7 +223,7 @@ try {
 
 $FunctionUrlDomain = ([uri]$FunctionUrl).Host
 
-Write-Step "Packaging and deploying internal agent runner"
+Write-Step "Packaging and deploying market intelligence runner"
 $AgentZipPath = Join-Path $env:TEMP "scottcapital-agent-runner.zip"
 if (Test-Path $AgentZipPath) {
   Remove-Item -LiteralPath $AgentZipPath -Force
@@ -276,12 +276,12 @@ if ($AgentFunctionExists) {
 Invoke-AwsText lambda wait function-updated --function-name $AgentFunctionName --region $Region | Out-Null
 $AgentFunctionArn = Invoke-AwsText lambda get-function --function-name $AgentFunctionName --region $Region --query "Configuration.FunctionArn" --output text
 
-Write-Step "Scheduling internal agents"
+Write-Step "Scheduling market intelligence runner"
 $AgentRuleArn = Invoke-AwsText events put-rule `
   --name $AgentRuleName `
   --schedule-expression "rate(15 minutes)" `
   --state ENABLED `
-  --description "Runs Scott Capital internal background agents" `
+  --description "Runs Scott Capital market intelligence background cycle" `
   --region $Region `
   --query RuleArn `
   --output text
@@ -303,7 +303,7 @@ Invoke-AwsText events put-targets `
   --targets "Id=ScottCapitalAgent,Arn=$AgentFunctionArn" `
   --region $Region | Out-Null
 
-Write-Step "Running internal agents once now"
+Write-Step "Running market intelligence once now"
 $AgentInvokeOutputPath = Join-Path $env:TEMP "scottcapital-agent-invoke.json"
 Invoke-AwsText lambda invoke `
   --function-name $AgentFunctionName `
