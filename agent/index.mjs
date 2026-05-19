@@ -174,7 +174,7 @@ async function gatherQuotes() {
         symbol,
         price: position.reference,
         changePct: null,
-        source: "Internal model reference",
+        source: "Scott Capital model reference",
         stale: true
       }
     ])
@@ -287,7 +287,7 @@ function buildActions(positionStates) {
     .sort((a, b) => priorities[a.priority] - priorities[b.priority] || b.targetGapPct - a.targetGapPct)
     .slice(0, 6)
     .map((state) => ({
-      agent: "Research Actions Agent",
+      agent: "Research priorities",
       symbol: state.symbol,
       priority: state.priority,
       title: `${state.symbol}: ${state.signal}`,
@@ -300,12 +300,12 @@ function buildAlerts(positionStates) {
     .filter((state) => state.priority === "high" || state.stale || Math.abs(state.changePct || 0) >= 5)
     .slice(0, 6)
     .map((state) => ({
-      agent: "Portfolio Risk Agent",
+      agent: "Risk lens",
       symbol: state.symbol,
       severity: state.priority === "high" ? "high" : "watch",
       title: state.stale ? `${state.symbol} data fallback` : `${state.symbol} ${state.signal}`,
       detail: state.stale
-        ? `${state.symbol} is using internal model reference data.`
+        ? `${state.symbol} is using Scott Capital model reference data.`
         : `${state.targetGapPct}% to base target; ${state.drawdownToBearPct}% to bear case.`
     }));
 }
@@ -324,7 +324,7 @@ function buildPortfolio(positionStates) {
     highPriorityCount,
     fallbackCount,
     summary:
-      `${posture}: weighted base-case gap is ${round(weightedGap, 1)}% across the book with ${highPriorityCount} high-priority agent action${highPriorityCount === 1 ? "" : "s"}.`
+      `${posture}: Eveningstar AI sees a weighted base-case gap of ${round(weightedGap, 1)}% across the book with ${highPriorityCount} high-priority intelligence item${highPriorityCount === 1 ? "" : "s"}.`
   };
 }
 
@@ -333,26 +333,26 @@ function buildAgents(quotes, positionStates, actions, alerts) {
   const candlesEdgeCount = Object.values(quotes).filter((item) => String(item.source || "").startsWith("Candles Edge")).length;
   return [
     {
-      name: "Market Context Agent",
+      name: "Market context",
       status: liveCount > 0 ? "complete" : "fallback",
       output: candlesEdgeBaseUrl
         ? `Resolved ${candlesEdgeCount}/${Object.keys(book).length} inputs from Candles Edge; fallback feeds fill the rest.`
         : `Resolved ${liveCount}/${Object.keys(book).length} live market inputs; fallback references fill the rest.`
     },
     {
-      name: "Portfolio Risk Agent",
+      name: "Risk lens",
       status: "complete",
       output: `${alerts.length} risk or volatility item${alerts.length === 1 ? "" : "s"} flagged for review.`
     },
     {
-      name: "Research Actions Agent",
+      name: "Research priorities",
       status: "complete",
-      output: `${actions.length} action candidate${actions.length === 1 ? "" : "s"} generated from target gaps, conviction, and risk scores.`
+      output: `${actions.length} intelligence item${actions.length === 1 ? "" : "s"} generated from target gaps, conviction, and risk scores.`
     },
     {
-      name: "Site Publisher Agent",
+      name: "Site intelligence",
       status: bucketName ? "complete" : "local",
-      output: bucketName ? `Published ${stateKey} for the website to consume.` : "Generated agent state locally without S3 publishing."
+      output: bucketName ? `Published the latest Eveningstar AI read for the website to consume.` : "Generated the latest intelligence read locally without S3 publishing."
     }
   ];
 }
@@ -380,7 +380,7 @@ async function runInternalAgents() {
     version: 1,
     generatedAt,
     cycleId: `sc-${generatedAt.replace(/[-:.TZ]/g, "").slice(0, 12)}`,
-    engine: "Eveningstar internal agents",
+    engine: "Eveningstar AI intelligence engine",
     externalLlm: false,
     dataSource: candlesEdgeBaseUrl ? "Candles Edge preferred" : "direct feeds preferred",
     candlesEdgeConnected: Boolean(candlesEdgeBaseUrl),

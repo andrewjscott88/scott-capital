@@ -2,7 +2,7 @@
   "version": 1,
   "generatedAt": null,
   "cycleId": "local-bootstrap",
-  "engine": "Eveningstar internal agents",
+  "engine": "Eveningstar AI intelligence engine",
   "externalLlm": false,
   "dataSource": "Candles Edge preferred",
   "candlesEdgeConnected": false,
@@ -11,28 +11,28 @@
     "weightedBaseGapPct": null,
     "highPriorityCount": 0,
     "fallbackCount": 0,
-    "summary": "Internal agents are waiting for the first scheduled production run."
+    "summary": "Eveningstar AI is preparing the next market intelligence read."
   },
   "agents": [
     {
-      "name": "Market Context Agent",
+      "name": "Market context",
       "status": "waiting",
-      "output": "Awaiting scheduled run."
+      "output": "Preparing the next market read."
     },
     {
-      "name": "Portfolio Risk Agent",
+      "name": "Risk lens",
       "status": "waiting",
-      "output": "Awaiting scheduled run."
+      "output": "Preparing the next risk read."
     },
     {
-      "name": "Research Actions Agent",
+      "name": "Research priorities",
       "status": "waiting",
-      "output": "Awaiting scheduled run."
+      "output": "Preparing the next priority read."
     },
     {
-      "name": "Site Publisher Agent",
+      "name": "Site intelligence",
       "status": "waiting",
-      "output": "Awaiting scheduled run."
+      "output": "Preparing the next site update."
     }
   ],
   "actions": [],

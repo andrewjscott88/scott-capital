@@ -302,6 +302,13 @@ const agentRunList = document.querySelector("[data-agent-run-list]");
 const agentActions = document.querySelector("[data-agent-actions]");
 const agentAlerts = document.querySelector("[data-agent-alerts]");
 
+const intelligenceLabels = {
+  "Market Context Agent": "Market context",
+  "Portfolio Risk Agent": "Risk lens",
+  "Research Actions Agent": "Research priorities",
+  "Site Publisher Agent": "Site intelligence"
+};
+
 function showView(targetId) {
   views.forEach((view) => {
     view.classList.toggle("active", view.id === targetId);
@@ -718,7 +725,7 @@ function renderRiskPanel() {
       <article>
         <span>Review Cadence</span>
         <strong>Daily</strong>
-        <small>Internal agent checks</small>
+        <small>Eveningstar AI checks</small>
       </article>
     </div>
     <div class="workspace-card-grid risk-workspace-grid">
@@ -764,7 +771,7 @@ function renderDataRoomPanel() {
     ${workspaceHeading(
       "Data Room",
       "Where the site gets its information.",
-      "Scott Capital uses internal agents and Scott-owned data only. Candles Edge provides market context when available; no external LLM is making decisions for the site."
+      "Scott Capital uses its private Eveningstar AI engine and Scott-owned research rules. Candles Edge provides market context when available; no external LLM is making decisions for the site."
     )}
     <div class="data-room-grid">
       <article>
@@ -774,8 +781,8 @@ function renderDataRoomPanel() {
       </article>
       <article>
         <span>02</span>
-        <h3>Eveningstar Agents</h3>
-        <p>Internal background workers convert market inputs into alerts, actions, and memo updates.</p>
+        <h3>Eveningstar AI</h3>
+        <p>The intelligence engine converts live market inputs into clean signals, alerts, and memo updates.</p>
       </article>
       <article>
         <span>03</span>
@@ -790,8 +797,8 @@ function renderDataRoomPanel() {
     </div>
     <div class="workspace-metrics" aria-label="Data room status">
       <article>
-        <span>Agent State</span>
-        <strong>${agentState?.cycleId ? text(agentState.cycleId) : "Pending"}</strong>
+        <span>AI State</span>
+        <strong>${agentState?.generatedAt ? "Active" : "Pending"}</strong>
         <small>${text(stateUpdated)}</small>
       </article>
       <article>
@@ -801,7 +808,7 @@ function renderDataRoomPanel() {
       </article>
       <article>
         <span>Decision Engine</span>
-        <strong>Internal</strong>
+        <strong>Private</strong>
         <small>No external LLM dependency</small>
       </article>
     </div>
@@ -1037,11 +1044,11 @@ function renderTerminalDetail() {
         <p>${text(plain.what)} ${text(plain.whyOwn)} The main risk: ${text(plain.risk)}</p>
       </article>
       <article>
-        <span>Latest Agent Update</span>
+        <span>Latest Market Intelligence</span>
         <p>${
           agentPosition
             ? `${text(agentPosition.signal)}. ${text(agentPosition.nextAction)}`
-            : "Internal agents are waiting for the next production cycle."
+            : "Eveningstar AI is waiting for the next market intelligence cycle."
         }</p>
       </article>
       <article>
@@ -1168,7 +1175,7 @@ function renderAgentList(container, items, emptyLabel) {
   container.innerHTML = items
     .map((item) => `
       <li class="${text(item.priority || item.severity || "normal")}">
-        <small>${text(item.symbol || item.agent || "Agent")}</small>
+        <small>${text(item.symbol || publicIntelligenceLabel(item.agent) || "Market signal")}</small>
         <p><strong>${text(item.title || item.name)}</strong></p>
         <p>${text(item.detail || item.output)}</p>
       </li>
@@ -1176,18 +1183,25 @@ function renderAgentList(container, items, emptyLabel) {
     .join("");
 }
 
+function publicIntelligenceLabel(name) {
+  if (!name) {
+    return "";
+  }
+  return intelligenceLabels[name] || String(name).replace(/\s+Agent$/i, "");
+}
+
 function renderAgentState() {
   const state = agentState;
   const portfolio = state?.portfolio;
 
   if (agentHeroStatus) {
-    agentHeroStatus.textContent = portfolio?.posture || "Preparing internal agents";
+    agentHeroStatus.textContent = portfolio?.posture
+      ? `Eveningstar AI: ${portfolio.posture}`
+      : "Eveningstar AI warming up";
   }
 
   if (agentStatus) {
-    agentStatus.textContent = state?.generatedAt
-      ? `${state.dataSource || "Internal data"} / ${state.cycleId}`
-      : "Waiting for agent cycle";
+    agentStatus.textContent = state?.generatedAt ? "Eveningstar AI engine active" : "Eveningstar AI warming up";
   }
 
   if (agentPosture) {
@@ -1195,7 +1209,9 @@ function renderAgentState() {
   }
 
   if (agentSummary) {
-    agentSummary.textContent = portfolio?.summary || "Internal agents are waiting for the first scheduled production run.";
+    agentSummary.textContent =
+      portfolio?.summary ||
+      "Eveningstar AI is preparing the next market intelligence read across quotes, targets, technical levels, and risks.";
   }
 
   if (agentUpdated) {
@@ -1209,15 +1225,16 @@ function renderAgentState() {
       .map((agent) => `
         <div class="agent-run-item">
           <span>${text(agent.status)}</span>
-          <p><strong>${text(agent.name)}</strong></p>
+          <p><strong>${text(publicIntelligenceLabel(agent.name))}</strong></p>
           <p>${text(agent.output)}</p>
         </div>
       `)
-      .join("") || `<div class="agent-run-item"><span>Waiting</span><p>Internal agents are preparing.</p></div>`;
+      .join("") ||
+      `<div class="agent-run-item"><span>Preparing</span><p>Eveningstar AI is building the next intelligence read.</p></div>`;
   }
 
-  renderAgentList(agentActions, state?.actions, "No internal actions are currently queued.");
-  renderAgentList(agentAlerts, state?.alerts, "No risk alerts are currently active.");
+  renderAgentList(agentActions, state?.actions, "No major market changes are currently flagged.");
+  renderAgentList(agentAlerts, state?.alerts, "No major risk alerts are currently active.");
 }
 
 function renderAll() {

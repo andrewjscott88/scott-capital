@@ -135,6 +135,7 @@ select {
 
 .app-view {
   display: none;
+  scroll-margin-top: 104px;
 }
 
 .app-view.active {
@@ -1724,6 +1725,10 @@ select {
 }
 
 @media (max-width: 680px) {
+  .app-view {
+    scroll-margin-top: 188px;
+  }
+
   .site-header {
     align-items: flex-start;
     flex-direction: column;
