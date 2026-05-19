@@ -272,6 +272,7 @@ let quotes = {};
 let agentState = null;
 let activeMemo = "BTC";
 let activeModel = "BTC";
+let activeWorkspace = "pipeline";
 let modelState = {};
 
 const viewButtons = document.querySelectorAll("[data-view-target]");
@@ -290,6 +291,8 @@ const quoteStatus = document.querySelector("[data-quote-status]");
 const quoteTime = document.querySelector("[data-quote-time]");
 const tickerTape = document.querySelector("[data-ticker-tape]");
 const refreshQuotesButton = document.querySelector("[data-refresh-quotes]");
+const workspaceButtons = document.querySelectorAll("[data-workspace-tab]");
+const workspaceMain = document.querySelector("#workspace-main");
 const agentHeroStatus = document.querySelector("[data-agent-hero-status]");
 const agentStatus = document.querySelector("[data-agent-status]");
 const agentPosture = document.querySelector("[data-agent-posture]");
@@ -532,7 +535,328 @@ function renderExposure() {
 }
 
 function listItems(items) {
-  return items.map((item) => `<li>${item}</li>`).join("");
+  return items.map((item) => `<li>${text(item)}</li>`).join("");
+}
+
+function average(values) {
+  if (!values.length) {
+    return 0;
+  }
+  return values.reduce((total, value) => total + value, 0) / values.length;
+}
+
+function workspaceHeading(label, title, copy, actionLabel = "Open Live Book") {
+  return `
+    <div class="workspace-heading">
+      <div>
+        <p class="section-label">${text(label)}</p>
+        <h2 id="research-title">${text(title)}</h2>
+        ${copy ? `<p class="workspace-copy">${text(copy)}</p>` : ""}
+      </div>
+      ${actionLabel ? `<button class="small-action" type="button" data-view-target="positions">${text(actionLabel)}</button>` : ""}
+    </div>
+  `;
+}
+
+function renderPipelinePanel() {
+  const symbols = Object.keys(positions);
+  const averageConviction = Math.round(average(Object.values(positions).map((position) => position.conviction)));
+  const liveCount = symbols.filter((symbol) => !getQuote(symbol).stale).length;
+
+  return `
+    ${workspaceHeading(
+      "Research Workflow",
+      "Eveningstar AI operating system.",
+      "A plain-English view of how Scott Capital turns market inputs into position memos, price targets, and risk actions."
+    )}
+    <div class="workflow-grid">
+      <article>
+        <span>01</span>
+        <h3>Ingest</h3>
+        <p>Market data, Candles Edge levels, filings, thesis notes, and position changes enter one queue.</p>
+      </article>
+      <article>
+        <span>02</span>
+        <h3>Synthesize</h3>
+        <p>Eveningstar AI separates each asset into drivers, catalysts, risks, and invalidation points.</p>
+      </article>
+      <article>
+        <span>03</span>
+        <h3>Score</h3>
+        <p>Conviction is broken into momentum, fundamentals, liquidity, risk control, and narrative strength.</p>
+      </article>
+      <article>
+        <span>04</span>
+        <h3>Monitor</h3>
+        <p>Quotes, technical levels, targets, and risk notes refresh as the book changes.</p>
+      </article>
+    </div>
+    <div class="workspace-metrics" aria-label="Research workspace metrics">
+      <article>
+        <span>Coverage</span>
+        <strong>${symbols.length}</strong>
+        <small>Current positions tracked</small>
+      </article>
+      <article>
+        <span>Average Conviction</span>
+        <strong>${averageConviction}</strong>
+        <small>Book score out of 100</small>
+      </article>
+      <article>
+        <span>Live Feeds</span>
+        <strong>${liveCount}/${symbols.length}</strong>
+        <small>Assets using fresh quote context</small>
+      </article>
+    </div>
+    <div class="deal-table" role="table" aria-label="Research monitoring table">
+      <div class="table-row table-head" role="row">
+        <span role="columnheader">Position</span>
+        <span role="columnheader">Primary Watch Item</span>
+        <span role="columnheader">Status</span>
+        <span role="columnheader">Owner</span>
+      </div>
+      ${Object.entries(positions)
+        .map(([symbol, position]) => {
+          const signal = agentState?.positions?.[symbol]?.signal || "Active";
+          const watchItem = plainEnglish[symbol]?.watch || position.monitor[0];
+          return `
+            <div class="table-row" role="row">
+              <span role="cell"><strong>${symbol}</strong><small>${text(position.name)}</small></span>
+              <span role="cell">${text(watchItem)}</span>
+              <span role="cell">${text(signal)}</span>
+              <span role="cell">SC</span>
+            </div>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+}
+
+function renderMemosPanel() {
+  return `
+    ${workspaceHeading(
+      "Position Memos",
+      "Every holding has a thesis, target range, and reason to change course.",
+      "Use this desk to scan the book quickly, then open the full memo when a position needs deeper review."
+    )}
+    <div class="workspace-card-grid">
+      ${Object.entries(positions)
+        .map(([symbol, position]) => {
+          const quote = getQuote(symbol);
+          const plain = plainEnglish[symbol];
+          return `
+            <article class="workspace-card">
+              <div class="workspace-card-top">
+                <div>
+                  <span>${symbol}</span>
+                  <h3>${text(position.name)}</h3>
+                </div>
+                <strong class="${scoreClass(position.conviction)}">${position.conviction}</strong>
+              </div>
+              <p>${text(plain.what)}</p>
+              <div class="workspace-facts">
+                <div>
+                  <span>Base Target</span>
+                  <strong>${money(position.base)}</strong>
+                </div>
+                <div>
+                  <span>Target Gap</span>
+                  <strong>${percent(targetUpside(symbol))}</strong>
+                </div>
+              </div>
+              <div class="workspace-note">
+                <span>Why owned</span>
+                <p>${text(plain.whyOwn)}</p>
+              </div>
+              <div class="workspace-note">
+                <span>Main catalyst</span>
+                <p>${text(position.catalysts[0])}</p>
+              </div>
+              <small>${text(quote.source || "Market data")}${quote.stale ? " fallback" : ""}</small>
+              <button class="text-action" type="button" data-memo-symbol="${symbol}">Open memo</button>
+            </article>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+}
+
+function riskPosture(score) {
+  if (score >= 70) {
+    return "Contained";
+  }
+  if (score >= 60) {
+    return "Elevated watch";
+  }
+  return "High volatility";
+}
+
+function renderRiskPanel() {
+  const riskScores = Object.values(positions).map((position) => position.scores.risk);
+  const averageRisk = Math.round(average(riskScores));
+  const elevatedCount = riskScores.filter((score) => score < 62).length;
+
+  return `
+    ${workspaceHeading(
+      "Risk Map",
+      "What can hurt the book, in human terms.",
+      "Risk here is not just downside. It is volatility, thesis breakpoints, crowded positioning, and the evidence that would force a rethink."
+    )}
+    <div class="workspace-metrics" aria-label="Risk map summary">
+      <article>
+        <span>Average Risk Control</span>
+        <strong>${averageRisk}</strong>
+        <small>Higher means cleaner risk setup</small>
+      </article>
+      <article>
+        <span>Elevated Watches</span>
+        <strong>${elevatedCount}</strong>
+        <small>Positions requiring tighter monitoring</small>
+      </article>
+      <article>
+        <span>Review Cadence</span>
+        <strong>Daily</strong>
+        <small>Internal agent checks</small>
+      </article>
+    </div>
+    <div class="workspace-card-grid risk-workspace-grid">
+      ${Object.entries(positions)
+        .map(([symbol, position]) => {
+          const plain = plainEnglish[symbol];
+          const riskScore = position.scores.risk;
+          return `
+            <article class="workspace-card risk-workspace-card">
+              <div class="workspace-card-top">
+                <div>
+                  <span>${symbol}</span>
+                  <h3>${text(position.name)}</h3>
+                </div>
+                <strong class="${scoreClass(riskScore)}">${riskScore}</strong>
+              </div>
+              <div class="risk-meter" aria-label="${symbol} risk control score">
+                <span style="width:${riskScore}%"></span>
+              </div>
+              <p><strong>${riskPosture(riskScore)}:</strong> ${text(plain.risk)}</p>
+              <div class="workspace-note">
+                <span>What could go wrong</span>
+                <ul>${listItems(position.risks.slice(0, 3))}</ul>
+              </div>
+              <div class="workspace-note">
+                <span>Invalidation</span>
+                <p>${text(position.invalidation)}</p>
+              </div>
+            </article>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+}
+
+function renderDataRoomPanel() {
+  const symbols = Object.keys(positions);
+  const sources = Array.from(new Set(symbols.map((symbol) => getQuote(symbol).source || "Market data")));
+  const stateUpdated = agentState?.generatedAt ? new Date(agentState.generatedAt).toLocaleString() : "Waiting for first cycle";
+
+  return `
+    ${workspaceHeading(
+      "Data Room",
+      "Where the site gets its information.",
+      "Scott Capital uses internal agents and Scott-owned data only. Candles Edge provides market context when available; no external LLM is making decisions for the site."
+    )}
+    <div class="data-room-grid">
+      <article>
+        <span>01</span>
+        <h3>Candles Edge</h3>
+        <p>Preferred source for live quote context, technical levels, and market structure inputs.</p>
+      </article>
+      <article>
+        <span>02</span>
+        <h3>Eveningstar Agents</h3>
+        <p>Internal background workers convert market inputs into alerts, actions, and memo updates.</p>
+      </article>
+      <article>
+        <span>03</span>
+        <h3>Scott Capital Model</h3>
+        <p>Bear, base, and bull targets remain explicit scenario outputs for each asset in the book.</p>
+      </article>
+      <article>
+        <span>04</span>
+        <h3>Public Site</h3>
+        <p>The website displays the latest approved research state in plain English for quick review.</p>
+      </article>
+    </div>
+    <div class="workspace-metrics" aria-label="Data room status">
+      <article>
+        <span>Agent State</span>
+        <strong>${agentState?.cycleId ? text(agentState.cycleId) : "Pending"}</strong>
+        <small>${text(stateUpdated)}</small>
+      </article>
+      <article>
+        <span>Data Sources</span>
+        <strong>${sources.length}</strong>
+        <small>${text(sources.join(", "))}</small>
+      </article>
+      <article>
+        <span>Decision Engine</span>
+        <strong>Internal</strong>
+        <small>No external LLM dependency</small>
+      </article>
+    </div>
+    <div class="deal-table data-room-table" role="table" aria-label="Position data sources">
+      <div class="table-row table-head" role="row">
+        <span role="columnheader">Position</span>
+        <span role="columnheader">Displayed Data</span>
+        <span role="columnheader">State</span>
+        <span role="columnheader">Source</span>
+      </div>
+      ${symbols
+        .map((symbol) => {
+          const quote = getQuote(symbol);
+          const technical = getTechnical(symbol);
+          return `
+            <div class="table-row" role="row">
+              <span role="cell"><strong>${symbol}</strong><small>${text(positions[symbol].name)}</small></span>
+              <span role="cell">Quote ${money(quote.price)} / Support ${money(technical.support)} / Target ${money(technical.technicalTarget)}</span>
+              <span role="cell">${quote.stale ? "Reference" : "Live"}</span>
+              <span role="cell">${text(quote.source || technical.source)}</span>
+            </div>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+}
+
+function renderWorkspace() {
+  if (!workspaceMain) {
+    return;
+  }
+
+  workspaceButtons.forEach((button) => {
+    const active = button.dataset.workspaceTab === activeWorkspace;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  if (activeWorkspace === "memos") {
+    workspaceMain.innerHTML = renderMemosPanel();
+    return;
+  }
+
+  if (activeWorkspace === "risk") {
+    workspaceMain.innerHTML = renderRiskPanel();
+    return;
+  }
+
+  if (activeWorkspace === "data-room") {
+    workspaceMain.innerHTML = renderDataRoomPanel();
+    return;
+  }
+
+  workspaceMain.innerHTML = renderPipelinePanel();
 }
 
 function renderPositionCards() {
@@ -907,6 +1231,7 @@ function renderAll() {
   renderModelSelector();
   renderModelLab();
   renderAgentState();
+  renderWorkspace();
 }
 
 async function loadQuotes() {
@@ -949,6 +1274,14 @@ viewButtons.forEach((button) => {
   button.addEventListener("click", () => showView(button.dataset.viewTarget));
 });
 
+workspaceButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    activeWorkspace = button.dataset.workspaceTab || "pipeline";
+    renderWorkspace();
+    workspaceMain?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+});
+
 refreshQuotesButton?.addEventListener("click", loadQuotes);
 
 modelSelect?.addEventListener("change", () => {
@@ -957,9 +1290,16 @@ modelSelect?.addEventListener("change", () => {
 });
 
 document.addEventListener("click", (event) => {
+  const viewButton = event.target.closest(".small-action[data-view-target]");
+  if (viewButton) {
+    showView(viewButton.dataset.viewTarget);
+    return;
+  }
+
   const memoButton = event.target.closest("[data-memo-symbol]");
   if (memoButton) {
     activeMemo = memoButton.dataset.memoSymbol;
+    showView("positions");
     renderTerminalNav();
     renderTerminalDetail();
     document.querySelector("#terminal-title")?.scrollIntoView({ behavior: "smooth", block: "start" });

@@ -12,8 +12,8 @@
     <meta property="og:image" content="scott_capital.jpg">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="alternate icon" type="image/jpeg" href="scott_capital.jpg">
-    <link rel="stylesheet" href="styles.css?v=20260519-no-pltr-1">
-    <script src="script.js?v=20260519-no-pltr-1" defer></script>
+    <link rel="stylesheet" href="styles.css?v=20260519-research-tabs-1">
+    <script src="script.js?v=20260519-research-tabs-1" defer></script>
   </head>
   <body>
     <header class="site-header" aria-label="Primary navigation">
@@ -296,12 +296,12 @@
 
       <section class="workspace app-view" id="research" aria-labelledby="research-title">
         <aside class="workspace-rail" aria-label="Research sections">
-          <button class="rail-button active" type="button">Pipeline</button>
-          <button class="rail-button" type="button">Memos</button>
-          <button class="rail-button" type="button">Risk</button>
-          <button class="rail-button" type="button">Data Room</button>
+          <button class="rail-button active" type="button" data-workspace-tab="pipeline" aria-pressed="true">Pipeline</button>
+          <button class="rail-button" type="button" data-workspace-tab="memos" aria-pressed="false">Memos</button>
+          <button class="rail-button" type="button" data-workspace-tab="risk" aria-pressed="false">Risk</button>
+          <button class="rail-button" type="button" data-workspace-tab="data-room" aria-pressed="false">Data Room</button>
         </aside>
-        <div class="workspace-main">
+        <div class="workspace-main" id="workspace-main" aria-live="polite">
           <div class="workspace-heading">
             <div>
               <p class="section-label">Research Workflow</p>
@@ -309,84 +309,7 @@
             </div>
             <button class="small-action" type="button" data-view-target="positions">Open Live Book</button>
           </div>
-          <div class="workflow-grid">
-            <article>
-              <span>01</span>
-              <h3>Ingest</h3>
-              <p>Market data, price action, filings, protocol activity, media events, and position notes enter one queue.</p>
-            </article>
-            <article>
-              <span>02</span>
-              <h3>Synthesize</h3>
-              <p>Eveningstar AI separates thesis drivers, catalysts, risks, and invalidation points for each holding.</p>
-            </article>
-            <article>
-              <span>03</span>
-              <h3>Score</h3>
-              <p>Conviction is decomposed into momentum, fundamentals, liquidity, risk, and narrative strength.</p>
-            </article>
-            <article>
-              <span>04</span>
-              <h3>Monitor</h3>
-              <p>Targets, exposure, and risk notes update as market prices and thesis variables change.</p>
-            </article>
-          </div>
-          <div class="deal-table" role="table" aria-label="Research monitoring table">
-            <div class="table-row table-head" role="row">
-              <span role="columnheader">Position</span>
-              <span role="columnheader">Primary Watch Item</span>
-              <span role="columnheader">Status</span>
-              <span role="columnheader">Owner</span>
-            </div>
-            <div class="table-row" role="row">
-              <span role="cell">BTC</span>
-              <span role="cell">ETF flows and break above resistance</span>
-              <span role="cell">Active</span>
-              <span role="cell">SC</span>
-            </div>
-            <div class="table-row" role="row">
-              <span role="cell">SOL</span>
-              <span role="cell">Network revenue and uptime stability</span>
-              <span role="cell">Active</span>
-              <span role="cell">SC</span>
-            </div>
-            <div class="table-row" role="row">
-              <span role="cell">TSLA</span>
-              <span role="cell">Autonomy milestones and margin trajectory</span>
-              <span role="cell">Active</span>
-              <span role="cell">SC</span>
-            </div>
-            <div class="table-row" role="row">
-              <span role="cell">MSTR</span>
-              <span role="cell">BTC NAV premium and capital-market access</span>
-              <span role="cell">Active</span>
-              <span role="cell">SC</span>
-            </div>
-            <div class="table-row" role="row">
-              <span role="cell">SLV</span>
-              <span role="cell">Gold/silver ratio and industrial metals demand</span>
-              <span role="cell">Active</span>
-              <span role="cell">SC</span>
-            </div>
-            <div class="table-row" role="row">
-              <span role="cell">IAU</span>
-              <span role="cell">Real yields, dollar trend, and central-bank demand</span>
-              <span role="cell">Active</span>
-              <span role="cell">SC</span>
-            </div>
-            <div class="table-row" role="row">
-              <span role="cell">VNQ</span>
-              <span role="cell">Long rates, REIT spreads, and CRE credit stress</span>
-              <span role="cell">Active</span>
-              <span role="cell">SC</span>
-            </div>
-            <div class="table-row" role="row">
-              <span role="cell">NVDA</span>
-              <span role="cell">AI infrastructure demand and data center margin durability</span>
-              <span role="cell">Active</span>
-              <span role="cell">SC</span>
-            </div>
-          </div>
+          <p class="workspace-copy">Loading research workspace.</p>
         </div>
       </section>
 
