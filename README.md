@@ -74,5 +74,4 @@ The script writes deployment outputs to `aws-deploy-output.json`.
 
 The public site intentionally avoids claims about AUM, performance, clients,
 registration status, and team facts. Legal, privacy, terms, and disclosure copy
-is placeholder language and should be reviewed before regulated, advisory, or
-fundraising use.
+is written as public-facing site content and should stay conservative.
