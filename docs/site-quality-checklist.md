@@ -6,13 +6,13 @@ Review this checklist before public releases and after major content, route, or 
 
 - [ ] Build or syntax check passes locally.
 - [ ] Homepage loads at `/` without fragile boot, warming, connecting, or loading-forever states.
-- [ ] All primary nav links work: Home, Approach, Current Book, Research, Eveningstar AI, About, Contact.
-- [ ] All footer/legal links work: Methodology, Disclosures, Privacy, Terms, Fraud Notice, Accessibility, Contact.
+- [ ] All primary nav links work: Home, Approach, Current Book, Research, Eveningstar AI, About.
+- [ ] All footer/legal links work: Methodology, Disclosures, Privacy, Terms, Fraud Notice, Accessibility.
 - [ ] Research memo routes are reachable from the Research Archive and linked back to the archive.
 - [ ] Mobile navigation opens, closes, supports keyboard Escape, and does not create horizontal overflow.
 - [ ] No fake claims: no unverified AUM, performance, registrations, clients, offices, credentials, or regulatory status.
 - [ ] Stale, delayed, snapshot, or unavailable data is labeled with a visible freshness badge.
-- [ ] A visible disclaimer appears on the homepage, Current Book, research, contact, and legal pages.
+- [ ] A visible disclaimer appears on the homepage, Current Book, research, and legal pages.
 
 ## Accessibility And Content
 

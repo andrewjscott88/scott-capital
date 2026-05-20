@@ -25,7 +25,6 @@ const htmlRoutes = [
   "/research/nvidia",
   "/eveningstar-ai",
   "/methodology",
-  "/contact",
   "/legal",
   "/legal/disclosures",
   "/legal/privacy",
@@ -48,7 +47,9 @@ const assetRoutes = [
   "/sitemap.xml"
 ];
 
-const primaryNavLinks = ["/", "/approach", "/positions", "/research", "/eveningstar-ai", "/about", "/contact"];
+const removedRoutes = ["/contact"];
+
+const primaryNavLinks = ["/", "/approach", "/positions", "/research", "/eveningstar-ai", "/about"];
 const legalLinks = [
   "/legal",
   "/methodology",
@@ -56,8 +57,7 @@ const legalLinks = [
   "/legal/privacy",
   "/legal/terms",
   "/legal/fraud-notice",
-  "/legal/accessibility",
-  "/contact"
+  "/legal/accessibility"
 ];
 
 const forbiddenPublicStates = [
@@ -251,6 +251,11 @@ async function main() {
       assert(response.statusCode === 200, `${route} returned ${response.statusCode}`);
     }
 
+    for (const route of removedRoutes) {
+      const response = await requestPath(route);
+      assert(response.statusCode === 404, `${route} should be removed but returned ${response.statusCode}`);
+    }
+
     const discoveredInternalLinks = new Set();
     for (const html of pages.values()) {
       for (const reference of extractAttributeReferences(html)) {
@@ -268,7 +273,6 @@ async function main() {
     assert(home.includes("href=\"/positions\""), "Homepage is missing the Current Book CTA");
     assert(home.includes("href=\"/methodology\""), "Homepage is missing the Methodology CTA");
     assert(home.includes("href=\"/research\""), "Homepage is missing the Research CTA");
-    assert(home.includes("href=\"/contact\""), "Homepage is missing the Contact CTA");
     assert(home.includes("not investment advice"), "Homepage disclaimer should be visible");
 
     const positions = pages.get("/positions") || "";

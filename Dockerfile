@@ -10,7 +10,6 @@ COPY positions ./positions
 COPY research ./research
 COPY eveningstar-ai ./eveningstar-ai
 COPY methodology ./methodology
-COPY contact ./contact
 COPY legal ./legal
 
 EXPOSE 3000

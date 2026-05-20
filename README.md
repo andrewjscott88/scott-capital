@@ -15,7 +15,7 @@ Eveningstar AI market-intelligence workflows.
   `/research`, `/research/bitcoin`, `/research/solana`, `/research/tesla`,
   `/research/mstr`, `/research/precious-metals`,
   `/research/portfolio-exposure-cash-reserve`, `/research/nvidia`,
-  `/eveningstar-ai`, `/methodology`, `/contact`, `/legal`,
+  `/eveningstar-ai`, `/methodology`, `/legal`,
   `/legal/disclosures`, `/legal/privacy`, `/legal/terms`,
   `/legal/fraud-notice`, and `/legal/accessibility`.
 - Local runtime: `server.js` serves public assets and `/api/quotes`.

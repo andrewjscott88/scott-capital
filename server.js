@@ -62,7 +62,6 @@ const publicRoutes = new Map([
   ["/research/nvidia", "/research/nvidia/index.html"],
   ["/eveningstar-ai", "/eveningstar-ai/index.html"],
   ["/methodology", "/methodology/index.html"],
-  ["/contact", "/contact/index.html"],
   ["/legal", "/legal/index.html"],
   ["/legal/disclosures", "/legal/disclosures/index.html"],
   ["/legal/privacy", "/legal/privacy/index.html"],

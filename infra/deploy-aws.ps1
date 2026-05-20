@@ -117,7 +117,6 @@ $StaticRoutes = @(
   @{ Source = ".\research\nvidia\index.html"; Key = "research/nvidia" },
   @{ Source = ".\eveningstar-ai\index.html"; Key = "eveningstar-ai" },
   @{ Source = ".\methodology\index.html"; Key = "methodology" },
-  @{ Source = ".\contact\index.html"; Key = "contact" },
   @{ Source = ".\legal\index.html"; Key = "legal" },
   @{ Source = ".\legal\disclosures\index.html"; Key = "legal/disclosures" },
   @{ Source = ".\legal\privacy\index.html"; Key = "legal/privacy" },
@@ -129,6 +128,15 @@ $StaticRoutes = @(
 foreach ($Route in $StaticRoutes) {
   Invoke-AwsText s3 cp $Route.Source "s3://$BucketName/$($Route.Key)" --content-type "text/html; charset=utf-8" --cache-control "no-store" | Out-Null
   Invoke-AwsText s3 cp $Route.Source "s3://$BucketName/$($Route.Key)/index.html" --content-type "text/html; charset=utf-8" --cache-control "no-store" | Out-Null
+}
+
+$RemovedStaticKeys = @(
+  "contact",
+  "contact/index.html"
+)
+
+foreach ($Key in $RemovedStaticKeys) {
+  Invoke-AwsText s3 rm "s3://$BucketName/$Key" | Out-Null
 }
 
 Write-Step "Ensuring Lambda execution role"
