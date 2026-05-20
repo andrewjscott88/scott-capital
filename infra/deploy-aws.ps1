@@ -93,10 +93,43 @@ Write-Step "Uploading static site assets"
 Invoke-AwsText s3 cp .\index.html "s3://$BucketName/index.html" --content-type "text/html; charset=utf-8" --cache-control "no-store" | Out-Null
 Invoke-AwsText s3 cp .\styles.css "s3://$BucketName/styles.css" --content-type "text/css; charset=utf-8" --cache-control "no-cache" | Out-Null
 Invoke-AwsText s3 cp .\script.js "s3://$BucketName/script.js" --content-type "text/javascript; charset=utf-8" --cache-control "no-cache" | Out-Null
+Invoke-AwsText s3 cp .\nav.js "s3://$BucketName/nav.js" --content-type "text/javascript; charset=utf-8" --cache-control "no-cache" | Out-Null
+Invoke-AwsText s3 cp .\data\current-book.js "s3://$BucketName/data/current-book.js" --content-type "text/javascript; charset=utf-8" --cache-control "no-cache" | Out-Null
+Invoke-AwsText s3 cp .\data\research-archive.js "s3://$BucketName/data/research-archive.js" --content-type "text/javascript; charset=utf-8" --cache-control "no-cache" | Out-Null
 Invoke-AwsText s3 cp .\agent-state.json "s3://$BucketName/$AgentStateKey" --content-type "application/json; charset=utf-8" --cache-control "no-store" | Out-Null
 Invoke-AwsText s3 cp .\scott_capital.jpg "s3://$BucketName/scott_capital.jpg" --content-type "image/jpeg" --cache-control "public,max-age=86400" | Out-Null
 Invoke-AwsText s3 cp .\favicon.svg "s3://$BucketName/favicon.svg" --content-type "image/svg+xml" --cache-control "public,max-age=86400" | Out-Null
 Invoke-AwsText s3 cp .\brand-logo.svg "s3://$BucketName/brand-logo.svg" --content-type "image/svg+xml" --cache-control "public,max-age=86400" | Out-Null
+Invoke-AwsText s3 cp .\robots.txt "s3://$BucketName/robots.txt" --content-type "text/plain; charset=utf-8" --cache-control "public,max-age=3600" | Out-Null
+Invoke-AwsText s3 cp .\sitemap.xml "s3://$BucketName/sitemap.xml" --content-type "application/xml; charset=utf-8" --cache-control "public,max-age=3600" | Out-Null
+
+$StaticRoutes = @(
+  @{ Source = ".\about\index.html"; Key = "about" },
+  @{ Source = ".\approach\index.html"; Key = "approach" },
+  @{ Source = ".\positions\index.html"; Key = "positions" },
+  @{ Source = ".\research\index.html"; Key = "research" },
+  @{ Source = ".\research\bitcoin\index.html"; Key = "research/bitcoin" },
+  @{ Source = ".\research\solana\index.html"; Key = "research/solana" },
+  @{ Source = ".\research\tesla\index.html"; Key = "research/tesla" },
+  @{ Source = ".\research\mstr\index.html"; Key = "research/mstr" },
+  @{ Source = ".\research\precious-metals\index.html"; Key = "research/precious-metals" },
+  @{ Source = ".\research\portfolio-exposure-cash-reserve\index.html"; Key = "research/portfolio-exposure-cash-reserve" },
+  @{ Source = ".\research\nvidia\index.html"; Key = "research/nvidia" },
+  @{ Source = ".\eveningstar-ai\index.html"; Key = "eveningstar-ai" },
+  @{ Source = ".\methodology\index.html"; Key = "methodology" },
+  @{ Source = ".\contact\index.html"; Key = "contact" },
+  @{ Source = ".\legal\index.html"; Key = "legal" },
+  @{ Source = ".\legal\disclosures\index.html"; Key = "legal/disclosures" },
+  @{ Source = ".\legal\privacy\index.html"; Key = "legal/privacy" },
+  @{ Source = ".\legal\terms\index.html"; Key = "legal/terms" },
+  @{ Source = ".\legal\fraud-notice\index.html"; Key = "legal/fraud-notice" },
+  @{ Source = ".\legal\accessibility\index.html"; Key = "legal/accessibility" }
+)
+
+foreach ($Route in $StaticRoutes) {
+  Invoke-AwsText s3 cp $Route.Source "s3://$BucketName/$($Route.Key)" --content-type "text/html; charset=utf-8" --cache-control "no-store" | Out-Null
+  Invoke-AwsText s3 cp $Route.Source "s3://$BucketName/$($Route.Key)/index.html" --content-type "text/html; charset=utf-8" --cache-control "no-store" | Out-Null
+}
 
 Write-Step "Ensuring Lambda execution role"
 $RoleArn = $null

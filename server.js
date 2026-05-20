@@ -27,11 +27,78 @@ const mimeTypes = {
   ".jpeg": "image/jpeg",
   ".png": "image/png",
   ".svg": "image/svg+xml",
-  ".json": "application/json; charset=utf-8"
+  ".json": "application/json; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8"
 };
 
-function sendJson(response, status, payload) {
+const publicFiles = new Set([
+  "/index.html",
+  "/styles.css",
+  "/script.js",
+  "/nav.js",
+  "/data/current-book.js",
+  "/data/research-archive.js",
+  "/brand-logo.svg",
+  "/favicon.svg",
+  "/scott_capital.jpg",
+  "/agent-state.json",
+  "/robots.txt",
+  "/sitemap.xml"
+]);
+
+const publicRoutes = new Map([
+  ["/", "/index.html"],
+  ["/about", "/about/index.html"],
+  ["/approach", "/approach/index.html"],
+  ["/positions", "/positions/index.html"],
+  ["/research", "/research/index.html"],
+  ["/research/bitcoin", "/research/bitcoin/index.html"],
+  ["/research/solana", "/research/solana/index.html"],
+  ["/research/tesla", "/research/tesla/index.html"],
+  ["/research/mstr", "/research/mstr/index.html"],
+  ["/research/precious-metals", "/research/precious-metals/index.html"],
+  ["/research/portfolio-exposure-cash-reserve", "/research/portfolio-exposure-cash-reserve/index.html"],
+  ["/research/nvidia", "/research/nvidia/index.html"],
+  ["/eveningstar-ai", "/eveningstar-ai/index.html"],
+  ["/methodology", "/methodology/index.html"],
+  ["/contact", "/contact/index.html"],
+  ["/legal", "/legal/index.html"],
+  ["/legal/disclosures", "/legal/disclosures/index.html"],
+  ["/legal/privacy", "/legal/privacy/index.html"],
+  ["/legal/terms", "/legal/terms/index.html"],
+  ["/legal/fraud-notice", "/legal/fraud-notice/index.html"],
+  ["/legal/accessibility", "/legal/accessibility/index.html"]
+]);
+
+const structuredDataScriptHashes = [
+  "'sha256-g0WZrMhnJHn3bLK7eTRChEaAOgLSpUB9Bl4alJ9eetU='",
+  "'sha256-dAsVciy8uPo/CPnnWlE7q2GTNuG1aTVemR6m5QKaiic='",
+  "'sha256-/6t+fgjPg6bF0hNB1dF4IVeafFScaiDIIiiIBguJ9/E='",
+  "'sha256-WVNThpjhZ8hEWFC6ZjgIaF6Qnkam0OqC6AQjwbRGl+g='",
+  "'sha256-JdsXlKpWcQDHdeIiHqtDWWWg2exGVs2iII2t2aWTgSk='",
+  "'sha256-oJ7Of+hl4xCwP0caM3ikE6NCDneE/KkUil50X4+XzLs='",
+  "'sha256-Jcn+/e7PjndForAMo4fxG4LWezkXIEHLvGOT2WLEwiQ='",
+  "'sha256-FqnXBaAwrrugZjBW9J6Qoe7oApX+lmZXOnsJ2AmViK0='"
+].join(" ");
+
+const securityHeaders = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Content-Security-Policy":
+    `default-src 'self'; script-src 'self' ${structuredDataScriptHashes}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`
+};
+
+function writeHead(response, status, headers = {}) {
   response.writeHead(status, {
+    ...securityHeaders,
+    ...headers
+  });
+}
+
+function sendJson(response, status, payload) {
+  writeHead(response, status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store"
   });
@@ -253,32 +320,68 @@ async function getQuotes() {
 
 async function serveStatic(request, response) {
   const url = new URL(request.url, `http://${request.headers.host}`);
-  const requestedPath = url.pathname === "/" ? "/index.html" : url.pathname;
-  const normalizedPath = path.normalize(decodeURIComponent(requestedPath)).replace(/^(\.\.[/\\])+/, "");
-  const filePath = path.join(root, normalizedPath);
+  const requestedPath = publicPath(url.pathname);
 
-  if (!filePath.startsWith(root)) {
-    response.writeHead(403);
-    response.end("Forbidden");
+  if (!requestedPath) {
+    writeHead(response, 400, { "Content-Type": "text/plain; charset=utf-8" });
+    response.end("Bad request");
     return;
   }
+
+  if (publicRoutes.has(requestedPath)) {
+    await sendPublicFile(response, publicRoutes.get(requestedPath));
+    return;
+  }
+
+  if (!publicFiles.has(requestedPath)) {
+    if (url.pathname.startsWith("/api/")) {
+      sendJson(response, 404, { error: "Not found" });
+      return;
+    }
+
+    writeHead(response, 404, { "Content-Type": "text/plain; charset=utf-8" });
+    response.end("Not found");
+    return;
+  }
+
+  await sendPublicFile(response, requestedPath);
+}
+
+function publicPath(pathname) {
+  try {
+    const decoded = decodeURIComponent(pathname);
+    if (decoded.includes("\0")) {
+      return null;
+    }
+
+    const normalized = path.posix.normalize(decoded);
+    if (!normalized.startsWith("/") || normalized.startsWith("/..")) {
+      return null;
+    }
+
+    if (normalized === "/") {
+      return "/";
+    }
+    return normalized.endsWith("/") ? normalized.slice(0, -1) : normalized;
+  } catch (error) {
+    return null;
+  }
+}
+
+async function sendPublicFile(response, publicFile) {
+  const filePath = path.join(root, publicFile.slice(1));
 
   try {
     const file = await fs.readFile(filePath);
     const extension = path.extname(filePath);
-    response.writeHead(200, {
+    writeHead(response, 200, {
       "Content-Type": mimeTypes[extension] || "application/octet-stream",
       "Cache-Control": extension === ".html" ? "no-store" : "public, max-age=3600"
     });
     response.end(file);
   } catch (error) {
-    if (url.pathname.startsWith("/api/")) {
-      sendJson(response, 404, { error: "Not found" });
-      return;
-    }
-    const index = await fs.readFile(path.join(root, "index.html"));
-    response.writeHead(200, { "Content-Type": mimeTypes[".html"], "Cache-Control": "no-store" });
-    response.end(index);
+    writeHead(response, 404, { "Content-Type": "text/plain; charset=utf-8" });
+    response.end("Not found");
   }
 }
 

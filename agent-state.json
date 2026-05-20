@@ -7,32 +7,32 @@
   "dataSource": "Candles Edge preferred",
   "candlesEdgeConnected": false,
   "portfolio": {
-    "posture": "Preparing",
+    "posture": "Latest saved research state",
     "weightedBaseGapPct": null,
     "highPriorityCount": 0,
     "fallbackCount": 0,
-    "summary": "Eveningstar AI is preparing the next market intelligence read."
+    "summary": "Snapshot unavailable. Showing latest saved research state."
   },
   "agents": [
     {
       "name": "Market context",
-      "status": "waiting",
-      "output": "Preparing the next market read."
+      "status": "snapshot",
+      "output": "Latest saved market context remains available for public review."
     },
     {
       "name": "Risk lens",
-      "status": "waiting",
-      "output": "Preparing the next risk read."
+      "status": "snapshot",
+      "output": "Latest saved risk view remains available for public review."
     },
     {
       "name": "Research priorities",
-      "status": "waiting",
-      "output": "Preparing the next priority read."
+      "status": "snapshot",
+      "output": "Latest saved research priorities remain available for public review."
     },
     {
       "name": "Site intelligence",
-      "status": "waiting",
-      "output": "Preparing the next site update."
+      "status": "snapshot",
+      "output": "Latest saved site research state remains available for public review."
     }
   ],
   "actions": [],

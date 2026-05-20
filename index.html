@@ -3,343 +3,322 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Scott Capital | scottcapital.tech</title>
-    <meta name="description" content="Scott Capital is an Eveningstar AI-powered hedge fund research and portfolio intelligence platform.">
-    <meta property="og:title" content="Scott Capital">
-    <meta property="og:description" content="AI-powered hedge fund research, live market monitoring, and scenario-based price targets.">
+    <title>Scott Capital | AI-Powered Portfolio Research</title>
+    <meta name="description" content="Scott Capital is a research-driven portfolio intelligence platform powered by Eveningstar AI, combining position memos, scenario analysis, market signals, and human-reviewed AI research.">
+    <meta name="robots" content="index,follow">
+    <meta property="og:site_name" content="Scott Capital">
+    <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
+    <meta property="og:title" content="Scott Capital | AI-Powered Portfolio Research">
+    <meta property="og:description" content="Scott Capital is a research-driven portfolio intelligence platform powered by Eveningstar AI, combining position memos, scenario analysis, market signals, and human-reviewed AI research.">
     <meta property="og:url" content="https://scottcapital.tech/">
     <meta property="og:image" content="https://scottcapital.tech/scott_capital.jpg">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="alternate icon" type="image/jpeg" href="scott_capital.jpg">
-    <link rel="stylesheet" href="styles.css?v=20260519-ticker-fit-1">
-    <script src="script.js?v=20260519-ticker-fit-1" defer></script>
+    <meta property="og:image:alt" content="Scott Capital research platform">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Scott Capital | AI-Powered Portfolio Research">
+    <meta name="twitter:description" content="Scott Capital is a research-driven portfolio intelligence platform powered by Eveningstar AI, combining position memos, scenario analysis, market signals, and human-reviewed AI research.">
+    <meta name="twitter:image" content="https://scottcapital.tech/scott_capital.jpg">
+    <meta name="theme-color" content="#030406">
+    <link rel="canonical" href="https://scottcapital.tech/">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate icon" type="image/jpeg" href="/scott_capital.jpg">
+    <link rel="stylesheet" href="/styles.css?v=20260520-founder-2">
+    <script src="/nav.js?v=20260519-design-1" defer></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://scottcapital.tech/#organization",
+          "name": "Scott Capital",
+          "url": "https://scottcapital.tech/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://scottcapital.tech/brand-logo.svg"
+          },
+          "description": "Scott Capital is a research-driven portfolio intelligence platform powered by Eveningstar AI, combining position memos, scenario analysis, market signals, and human-reviewed AI research.",
+          "knowsAbout": [
+            "Portfolio research",
+            "Scenario analysis",
+            "Market signals",
+            "AI-assisted research workflow"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://scottcapital.tech/#website",
+          "url": "https://scottcapital.tech/",
+          "name": "Scott Capital",
+          "description": "Scott Capital is a research-driven portfolio intelligence platform powered by Eveningstar AI, combining position memos, scenario analysis, market signals, and human-reviewed AI research.",
+          "publisher": {
+            "@id": "https://scottcapital.tech/#organization"
+          },
+          "inLanguage": "en-US"
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <header class="site-header" aria-label="Primary navigation">
       <a class="brand" href="/" aria-label="Scott Capital home">
-        <img src="brand-logo.svg" alt="Scott Capital" width="140" height="42">
+        <img src="/brand-logo.svg" alt="Scott Capital" width="140" height="42">
       </a>
       <nav class="nav-links" aria-label="Main navigation">
-        <button class="nav-button active" type="button" data-view-target="home">Home</button>
-        <button class="nav-button" type="button" data-view-target="positions">Positions</button>
-        <button class="nav-button" type="button" data-view-target="research">Research</button>
+        <a class="nav-button active" href="/" aria-current="page">Home</a>
+        <a class="nav-button" href="/approach">Approach</a>
+        <a class="nav-button" href="/positions">Current Book</a>
+        <a class="nav-button" href="/research">Research</a>
+        <a class="nav-button" href="/eveningstar-ai">Eveningstar AI</a>
+        <a class="nav-button" href="/about">About</a>
+        <a class="nav-button" href="/contact">Contact</a>
       </nav>
       <span class="ai-badge">Powered by Eveningstar AI</span>
     </header>
 
     <main>
-      <section class="hero app-view active" id="home" aria-labelledby="hero-title">
+      <section class="hero" aria-labelledby="hero-title">
         <div class="market-grid" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
           <span></span><span></span><span></span><span></span>
           <span></span><span></span><span></span><span></span>
         </div>
-
-        <div class="ticker-tape" aria-label="Live market tape" data-ticker-tape>
-          <span>BTC loading</span>
-          <span>SOL loading</span>
-          <span>TSLA loading</span>
-          <span>MSTR loading</span>
-          <span>SLV loading</span>
-          <span>IAU loading</span>
-          <span>VNQ loading</span>
-          <span>NVDA loading</span>
-        </div>
-
         <div class="hero-content">
           <p class="domain">scottcapital.tech</p>
-          <h1 id="hero-title">AI-powered hedge fund research and portfolio intelligence.</h1>
+          <h1 id="hero-title">Research-driven portfolio intelligence for a concentrated multi-asset book.</h1>
           <p class="hero-copy">
-            Scott Capital combines live market data, position-level research,
-            and Eveningstar AI signal scoring to map conviction, risk, and
-            target asymmetry across the book.
+            Scott Capital combines market data, position-level research,
+            scenario analysis, and Eveningstar AI signal scoring to turn
+            portfolio noise into clear research judgment.
           </p>
           <div class="hero-actions" aria-label="Primary actions">
-            <button class="button primary" type="button" data-view-target="positions">Open Position Terminal</button>
-            <button class="button secondary" type="button" data-view-target="research">Research Workflow</button>
+            <a class="button primary" href="/positions">View Current Book</a>
+            <a class="button secondary" href="/methodology">See Methodology</a>
+            <a class="button tertiary" href="/research">Read Latest Research</a>
+            <a class="button tertiary" href="/contact">Contact</a>
           </div>
         </div>
-
-        <aside class="terminal-panel" aria-label="Firm snapshot">
+        <aside class="terminal-panel" aria-label="Research architecture">
           <div>
-            <span>Engine</span>
-            <strong>Eveningstar AI research layer</strong>
-          </div>
-          <div>
-            <span>Current book</span>
+            <span>Research book</span>
             <strong>BTC, SOL, TSLA, MSTR, SLV, IAU, VNQ, NVDA</strong>
           </div>
           <div>
-            <span>Decision layer</span>
-            <strong>Live quotes, memos, scorecards</strong>
+            <span>Signal layer</span>
+            <strong>Eveningstar AI scoring, anomaly review, and risk synthesis</strong>
           </div>
           <div>
-            <span>Target horizon</span>
-            <strong>12-month bear/base/bull model</strong>
+            <span>Scenario frame</span>
+            <strong>Bear, base, and bull cases for research comparison</strong>
           </div>
           <div>
-            <span>AI intelligence</span>
-            <strong data-agent-hero-status>Eveningstar AI warming up</strong>
+            <span>Oversight</span>
+            <strong>Human-reviewed workflow; not automated investment advice</strong>
           </div>
         </aside>
       </section>
 
-      <section class="intro" aria-labelledby="approach-title">
-        <div>
-          <p class="section-label">Firm</p>
-          <h2 id="approach-title">Research-led capital, built for clarity.</h2>
+      <section class="trust-strip" aria-label="Trust signals">
+        <span>Founder-led research platform</span>
+        <span>Powered by Eveningstar AI</span>
+        <span>Multi-asset research book</span>
+        <span>Human-reviewed AI research workflow</span>
+        <span>Scenario analysis, not investment advice</span>
+      </section>
+
+      <section class="book-snapshot" aria-labelledby="book-snapshot-title">
+        <div class="section-head">
+          <div>
+            <p class="section-label">Current Book Snapshot</p>
+            <h2 id="book-snapshot-title">Stable reference view of the public research book.</h2>
+          </div>
+          <a class="small-action" href="/positions">Open Full Book</a>
         </div>
+        <div class="snapshot-grid">
+          <article class="snapshot-card">
+            <span>BTC</span>
+            <h3>Crypto</h3>
+            <p>Digital reserve asset</p>
+            <strong>Conviction: High</strong>
+            <div class="freshness-line"><span class="data-freshness-badge snapshot">Snapshot</span><small>Last updated: May 19, 2026 research snapshot</small></div>
+            <a href="/research/bitcoin">Read memo</a>
+          </article>
+          <article class="snapshot-card">
+            <span>SOL</span>
+            <h3>Crypto</h3>
+            <p>High-beta network infrastructure</p>
+            <strong>Conviction: High</strong>
+            <div class="freshness-line"><span class="data-freshness-badge snapshot">Snapshot</span><small>Last updated: May 19, 2026 research snapshot</small></div>
+            <a href="/research/solana">Read memo</a>
+          </article>
+          <article class="snapshot-card">
+            <span>TSLA</span>
+            <h3>Public Equity</h3>
+            <p>Autonomy and operating leverage</p>
+            <strong>Conviction: Active watch</strong>
+            <div class="freshness-line"><span class="data-freshness-badge snapshot">Snapshot</span><small>Last updated: May 19, 2026 research snapshot</small></div>
+            <a href="/positions#tsla-memo">View detail</a>
+          </article>
+          <article class="snapshot-card">
+            <span>MSTR</span>
+            <h3>Public Equity</h3>
+            <p>Bitcoin treasury beta</p>
+            <strong>Conviction: High</strong>
+            <div class="freshness-line"><span class="data-freshness-badge snapshot">Snapshot</span><small>Last updated: May 19, 2026 research snapshot</small></div>
+            <a href="/positions#mstr-memo">View detail</a>
+          </article>
+          <article class="snapshot-card">
+            <span>SLV</span>
+            <h3>Metals</h3>
+            <p>Silver hedge and industrial optionality</p>
+            <strong>Conviction: Constructive</strong>
+            <div class="freshness-line"><span class="data-freshness-badge snapshot">Snapshot</span><small>Last updated: May 19, 2026 research snapshot</small></div>
+            <a href="/positions#slv-memo">View detail</a>
+          </article>
+          <article class="snapshot-card">
+            <span>IAU</span>
+            <h3>Metals</h3>
+            <p>Gold hedge and real-rate sensitivity</p>
+            <strong>Conviction: Constructive</strong>
+            <div class="freshness-line"><span class="data-freshness-badge snapshot">Snapshot</span><small>Last updated: May 19, 2026 research snapshot</small></div>
+            <a href="/positions#iau-memo">View detail</a>
+          </article>
+          <article class="snapshot-card">
+            <span>VNQ</span>
+            <h3>Real Assets</h3>
+            <p>Rate-sensitive REIT exposure</p>
+            <strong>Conviction: Watchlist</strong>
+            <div class="freshness-line"><span class="data-freshness-badge snapshot">Snapshot</span><small>Last updated: May 19, 2026 research snapshot</small></div>
+            <a href="/positions#vnq-memo">View detail</a>
+          </article>
+          <article class="snapshot-card">
+            <span>NVDA</span>
+            <h3>Public Equity</h3>
+            <p>Core AI infrastructure exposure</p>
+            <strong>Conviction: High</strong>
+            <div class="freshness-line"><span class="data-freshness-badge snapshot">Snapshot</span><small>Last updated: May 19, 2026 research snapshot</small></div>
+            <a href="/research/nvidia">Read memo</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="ai-explainer" aria-labelledby="ai-explainer-title">
+        <div>
+          <p class="section-label">Eveningstar AI</p>
+          <h2 id="ai-explainer-title">AI-supported research organization with human-reviewed judgment.</h2>
+          <p>
+            Eveningstar AI supports research organization, signal scoring,
+            anomaly detection, risk synthesis, and scenario review across the
+            displayed book. It helps prioritize what deserves attention; final
+            judgment remains human-reviewed.
+          </p>
+        </div>
+        <div class="ai-capability-grid">
+          <article><span>01</span><strong>Research organization</strong></article>
+          <article><span>02</span><strong>Signal scoring</strong></article>
+          <article><span>03</span><strong>Anomaly detection</strong></article>
+          <article><span>04</span><strong>Risk synthesis</strong></article>
+          <article><span>05</span><strong>Scenario review</strong></article>
+          <article><span>06</span><strong>Decision-ready output</strong></article>
+        </div>
+      </section>
+
+      <section class="exposure-snapshot" aria-labelledby="exposure-snapshot-title">
+        <div class="section-head">
+          <div>
+            <p class="section-label">Portfolio Exposure Snapshot</p>
+            <h2 id="exposure-snapshot-title">Approximate displayed weights by research sleeve.</h2>
+          </div>
+        </div>
+        <div class="exposure-snapshot-grid">
+          <article style="--weight:25%"><span>Crypto</span><strong>~25%</strong><div><i></i></div><p>BTC and SOL direct crypto exposure.</p></article>
+          <article style="--weight:19%"><span>Metals</span><strong>~19%</strong><div><i></i></div><p>SLV and IAU hard-asset hedges.</p></article>
+          <article style="--weight:37%"><span>Public Equities</span><strong>~37%</strong><div><i></i></div><p>TSLA, MSTR, and NVDA equity optionality.</p></article>
+          <article style="--weight:8%"><span>Real Assets</span><strong>~8%</strong><div><i></i></div><p>VNQ real-estate exposure.</p></article>
+          <article style="--weight:11%"><span>Cash / Reserve</span><strong>~11%</strong><div><i></i></div><p>Displayed reserve flexibility.</p></article>
+        </div>
+      </section>
+
+      <section class="featured-research" aria-labelledby="featured-research-title">
+        <div class="section-head">
+          <div>
+            <p class="section-label">Featured Research</p>
+            <h2 id="featured-research-title">Recent public memos from the research book.</h2>
+          </div>
+          <a class="small-action" href="/research">All Research</a>
+        </div>
+        <div class="research-card-grid">
+          <article class="research-card">
+            <span>Position Memo</span>
+            <time datetime="2026-05-19">May 19, 2026</time>
+            <div class="freshness-line"><span class="data-freshness-badge snapshot">Snapshot</span><small>Last updated: May 19, 2026 research snapshot</small></div>
+            <h3>Bitcoin: direct crypto reserve exposure.</h3>
+            <p>Thesis, scenario framing, risks, and review triggers for BTC in the public book.</p>
+            <a href="/research/bitcoin">Read memo</a>
+          </article>
+          <article class="research-card">
+            <span>Position Memo</span>
+            <time datetime="2026-05-19">May 19, 2026</time>
+            <div class="freshness-line"><span class="data-freshness-badge snapshot">Snapshot</span><small>Last updated: May 19, 2026 research snapshot</small></div>
+            <h3>Solana: high-beta network infrastructure.</h3>
+            <p>Network activity, uptime, token economics, and evidence that would change the view.</p>
+            <a href="/research/solana">Read memo</a>
+          </article>
+          <article class="research-card">
+            <span>Position Memo</span>
+            <time datetime="2026-05-19">May 19, 2026</time>
+            <div class="freshness-line"><span class="data-freshness-badge snapshot">Snapshot</span><small>Last updated: May 19, 2026 research snapshot</small></div>
+            <h3>NVIDIA: core AI infrastructure exposure.</h3>
+            <p>Data-center demand, margin durability, customer concentration, and competitive risk.</p>
+            <a href="/research/nvidia">Read memo</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="methodology-preview" aria-labelledby="methodology-preview-title">
+        <div>
+          <p class="section-label">Methodology Preview</p>
+          <h2 id="methodology-preview-title">A repeatable workflow for noisy markets.</h2>
+        </div>
+        <div class="methodology-steps">
+          <article><span>Data inputs</span><p>Market data, model references, thesis notes, technical levels, and position metadata.</p></article>
+          <article><span>Signal scoring</span><p>Momentum, fundamentals, liquidity, risk control, and narrative strength.</p></article>
+          <article><span>Scenario analysis</span><p>Bear, base, and bull cases for research comparison, not guaranteed outcomes.</p></article>
+          <article><span>Risk review</span><p>Volatility, older feeds, concentration, and thesis breakpoints are prioritized for review.</p></article>
+          <article><span>Freshness policy</span><p>Live data is preferred where available; older feeds fall back to disclosed reference context.</p></article>
+          <article><span>Human oversight</span><p>Eveningstar AI outputs inform workflow; conclusions remain human-reviewed.</p></article>
+        </div>
+      </section>
+
+      <section class="compliance-note" aria-label="Compliance note">
         <p>
-          Scott Capital combines market research, operating diligence, portfolio
-          monitoring, and AI-assisted synthesis in one focused workspace. Public
-          materials are intentionally concise; the deeper value is the research
-          terminal behind the positioning.
+          This site is for general market and research information only. It is
+          not investment advice, not a recommendation, and not an offer to buy
+          or sell any security, token, fund interest, or advisory service.
         </p>
       </section>
-
-      <section class="plain-summary" aria-labelledby="plain-summary-title">
-        <div>
-          <p class="section-label">Plain English</p>
-          <h2 id="plain-summary-title">What Scott Capital is doing.</h2>
-          <p>
-            Scott Capital tracks a focused book of crypto, AI stocks, precious
-            metals, and real estate. For each holding, the site explains what it
-            is, why it is owned, what could go right, what could go wrong, and
-            what price levels matter.
-          </p>
-        </div>
-        <div class="reader-guide" aria-label="How to read the site">
-          <article>
-            <span>Conviction</span>
-            <strong>How strongly the setup is rated today.</strong>
-          </article>
-          <article>
-            <span>Bear / Base / Bull</span>
-            <strong>Bad, reasonable, and strong 12-month scenarios.</strong>
-          </article>
-          <article>
-            <span>Technical target</span>
-            <strong>A nearer-term chart level, not the full thesis value.</strong>
-          </article>
-          <article>
-            <span>Eveningstar AI</span>
-            <strong>The private research engine organizing signals and risks.</strong>
-          </article>
-        </div>
-      </section>
-
-      <section class="principles" aria-label="Investment principles">
-        <article>
-          <span>01</span>
-          <h3>Independent Research</h3>
-          <p>Bottom-up analysis grounded in business quality, technical change, liquidity, and market structure.</p>
-        </article>
-        <article>
-          <span>02</span>
-          <h3>Measured Conviction</h3>
-          <p>Decision workflows that favor clear theses, explicit invalidation points, and disciplined pacing.</p>
-        </article>
-        <article>
-          <span>03</span>
-          <h3>Operator Context</h3>
-          <p>Practical attention to customers, developers, capital access, incentives, and execution systems.</p>
-        </article>
-      </section>
-
-      <section class="positions app-view" id="positions" aria-labelledby="positions-title">
-        <div class="positions-heading">
-          <div>
-            <p class="section-label">Eveningstar AI Terminal</p>
-            <h2 id="positions-title">Live book, targets, exposure, and memos.</h2>
-            <p class="positions-subhead">
-              Start here if you are not a finance person: the cards below say
-              what each asset is, why Scott Capital owns it, the simple risk,
-              and the price range being watched.
-            </p>
-          </div>
-          <div class="model-stamp">
-            <span>Market Data</span>
-            <strong data-quote-status>Connecting</strong>
-            <small data-quote-time>Fetching latest market data.</small>
-          </div>
-        </div>
-
-        <section class="live-dashboard" aria-labelledby="live-dashboard-title">
-          <div class="section-head">
-            <div>
-              <p class="section-label">Live Dashboard</p>
-              <h3 id="live-dashboard-title">Price, target gap, and signal state.</h3>
-            </div>
-            <button class="small-action" type="button" data-refresh-quotes>Refresh Quotes</button>
-          </div>
-          <div class="quote-grid" id="quote-grid" aria-live="polite"></div>
-        </section>
-
-        <section class="agent-ops-panel" aria-labelledby="agent-ops-title">
-          <div class="section-head">
-            <div>
-              <p class="section-label">Market Intelligence</p>
-              <h3 id="agent-ops-title">Eveningstar AI turns market noise into clear signals.</h3>
-              <p class="positions-subhead">
-                The Eveningstar AI engine is the always-on intelligence layer
-                behind Scott Capital: it blends live market context, Candles
-                Edge levels, thesis checkpoints, and risk rules into a cleaner
-                read on the book. The powerful part is that it makes a complex
-                portfolio easier to understand without dumbing the research down.
-              </p>
-            </div>
-            <div class="agent-status-pill" data-agent-status>Eveningstar AI warming up</div>
-          </div>
-          <div class="agent-grid">
-            <article class="agent-card agent-summary">
-              <span>Portfolio read</span>
-              <strong data-agent-posture>Preparing</strong>
-              <p data-agent-summary>Eveningstar AI is preparing the next market intelligence read.</p>
-              <small data-agent-updated>Not yet updated</small>
-            </article>
-            <article class="agent-card">
-              <span>Signal engine</span>
-              <div class="agent-run-list" data-agent-run-list></div>
-            </article>
-            <article class="agent-card">
-              <span>What changed</span>
-              <ul class="agent-list" data-agent-actions></ul>
-            </article>
-            <article class="agent-card">
-              <span>Risk watch</span>
-              <ul class="agent-list" data-agent-alerts></ul>
-            </article>
-          </div>
-        </section>
-
-        <section class="exposure-panel" aria-labelledby="exposure-title">
-          <div>
-            <p class="section-label">Portfolio Exposure</p>
-            <h3 id="exposure-title">A broader book across crypto, AI, metals, and real assets.</h3>
-          </div>
-          <div class="exposure-grid">
-            <div class="exposure-bars" id="exposure-bars"></div>
-            <div class="risk-stack">
-              <article>
-                <span>Crypto Direct</span>
-                <strong>25%</strong>
-                <small>BTC and SOL position weight</small>
-              </article>
-              <article>
-                <span>Metals Hedge</span>
-                <strong>19%</strong>
-                <small>SLV and IAU hard-asset exposure</small>
-              </article>
-              <article>
-                <span>Equity Optionality</span>
-                <strong>37%</strong>
-                <small>TSLA, MSTR, and NVDA public equity exposure</small>
-              </article>
-              <article>
-                <span>Real Assets</span>
-                <strong>8%</strong>
-                <small>VNQ rate-sensitive real estate exposure</small>
-              </article>
-              <article>
-                <span>Cash / Reserve</span>
-                <strong>11%</strong>
-                <small>Unallocated flexibility based on current displayed weights</small>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section class="position-overview" aria-labelledby="position-overview-title">
-          <div class="section-head">
-            <div>
-              <p class="section-label">Positions</p>
-              <h3 id="position-overview-title">Conviction, targets, drivers, and risks.</h3>
-            </div>
-          </div>
-          <div class="position-grid" id="position-grid"></div>
-        </section>
-
-        <section class="technical-panel" aria-labelledby="technical-title">
-          <div class="section-head">
-            <div>
-              <p class="section-label">Technical Analysis</p>
-              <h3 id="technical-title">Trend posture, levels, and price targets.</h3>
-            </div>
-            <div class="agent-status-pill">Candles Edge levels + Scott Capital targets</div>
-          </div>
-          <div class="technical-grid" id="technical-grid"></div>
-        </section>
-
-        <section class="research-terminal" aria-labelledby="terminal-title">
-          <aside class="terminal-nav" aria-label="Position memo selector" id="terminal-nav"></aside>
-          <div class="terminal-detail" id="terminal-detail">
-            <p class="section-label">Research Terminal</p>
-            <h3 id="terminal-title">Select a position memo.</h3>
-          </div>
-        </section>
-
-        <section class="model-lab" aria-labelledby="model-lab-title">
-          <div class="model-lab-heading">
-            <div>
-              <p class="section-label">Scenario Model</p>
-              <h3 id="model-lab-title">Interactive price target lab.</h3>
-            </div>
-            <label>
-              Position
-              <select id="model-select" aria-label="Choose position for target model"></select>
-            </label>
-          </div>
-          <div class="model-lab-grid">
-            <div class="model-controls" id="model-controls"></div>
-            <div class="model-output" id="model-output"></div>
-          </div>
-        </section>
-
-        <div class="source-note">
-          <p>
-            Eveningstar AI targets are scenario outputs for research workflow
-            design. Live quotes are fetched through the local app server when
-            available and fall back to dated model references when data vendors
-            are unavailable.
-          </p>
-        </div>
-      </section>
-
-      <section class="workspace app-view" id="research" aria-labelledby="research-title">
-        <aside class="workspace-rail" aria-label="Research sections">
-          <button class="rail-button active" type="button" data-workspace-tab="pipeline" aria-pressed="true">Pipeline</button>
-          <button class="rail-button" type="button" data-workspace-tab="memos" aria-pressed="false">Memos</button>
-          <button class="rail-button" type="button" data-workspace-tab="risk" aria-pressed="false">Risk</button>
-          <button class="rail-button" type="button" data-workspace-tab="data-room" aria-pressed="false">Data Room</button>
-        </aside>
-        <div class="workspace-main" id="workspace-main" aria-live="polite">
-          <div class="workspace-heading">
-            <div>
-              <p class="section-label">Research Workflow</p>
-              <h2 id="research-title">Eveningstar AI operating system.</h2>
-            </div>
-            <button class="small-action" type="button" data-view-target="positions">Open Live Book</button>
-          </div>
-          <p class="workspace-copy">Loading research workspace.</p>
-        </div>
-      </section>
-
     </main>
 
     <footer class="footer">
       <div>
-        <p class="section-label">Compliance</p>
-        <h2>Informational research, not an offer.</h2>
+        <p class="section-label">Scott Capital</p>
+        <h2>Powered by Eveningstar AI.</h2>
       </div>
       <div class="footer-copy">
-        <a href="mailto:EveningStarAI@protonmail.com">EveningStarAI@protonmail.com</a>
+        <a href="mailto:eveningstarai@protonmail.com">eveningstarai@protonmail.com</a>
+        <div class="footer-links" aria-label="Footer navigation"><a href="/legal">Legal</a><a href="/methodology">Methodology</a>
+          <a href="/legal/disclosures">Disclosures</a>
+          <a href="/legal/privacy">Privacy</a>
+          <a href="/legal/terms">Terms</a>
+          <a href="/legal/fraud-notice">Fraud Notice</a>
+          <a href="/legal/accessibility">Accessibility</a>
+          <a href="/contact">Contact</a>
+        </div>
         <p>
           This site is for informational purposes only and does not constitute
           investment advice, an offer to sell, or a solicitation to buy any
-          security, token, fund interest, or investment product. Price targets
-          are model scenarios, not guarantees. Past performance is not
-          indicative of future results.
+          security, token, fund interest, or investment product.
         </p>
       </div>
     </footer>
