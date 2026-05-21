@@ -2799,7 +2799,8 @@ textarea:focus-visible {
   }
 
   .hero h1 {
-    font-size: clamp(2.8rem, 15vw, 4.8rem);
+    font-size: clamp(2.4rem, 11vw, 3.5rem);
+    line-height: 1.02;
   }
 
   .ticker-tape {
@@ -2808,10 +2809,48 @@ textarea:focus-visible {
 
   .ticker-tape span {
     min-height: 36px;
-    padding: 8px 7px;
-    font-size: 0.7rem;
+    padding: 10px 8px;
+    font-size: 0.78rem;
     line-height: 1.18;
     white-space: normal;
+  }
+
+  .data-freshness-badge,
+  .status-badge,
+  .model-stamp .data-freshness-badge,
+  .quote-card .data-freshness-badge,
+  .position-card .data-freshness-badge,
+  .technical-card .data-freshness-badge,
+  .workspace-card .data-freshness-badge,
+  .workspace-metrics .data-freshness-badge,
+  .data-room-grid .data-freshness-badge,
+  .data-room-table .data-freshness-badge,
+  .agent-card .data-freshness-badge,
+  .agent-status-pill .data-freshness-badge,
+  .snapshot-card .data-freshness-badge,
+  .research-card .data-freshness-badge,
+  .page-hero .data-freshness-badge {
+    min-height: 30px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+
+  .freshness-line {
+    font-size: 0.86rem;
+  }
+
+  .freshness-line small {
+    font-size: inherit;
+    line-height: 1.45;
+  }
+
+  .snapshot-card small,
+  .research-card small,
+  .model-stamp small,
+  .current-book-summary small,
+  .quote-card small {
+    font-size: 0.82rem;
+    line-height: 1.45;
   }
 
   .ticker-tape em {
