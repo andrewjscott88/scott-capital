@@ -14,7 +14,11 @@ const book = {
   SLV: { name: "iShares Silver Trust", type: "Commodity Trust", weight: 9, reference: 70.11, bear: 52, base: 84, bull: 105, conviction: 80, risk: 62, watch: "Gold/silver ratio and industrial metals demand" },
   IAU: { name: "iShares Gold Trust", type: "Commodity Trust", weight: 10, reference: 89.25, bear: 76, base: 102, bull: 118, conviction: 78, risk: 74, watch: "Real yields, dollar trend, and central-bank demand" },
   VNQ: { name: "Vanguard Real Estate ETF", type: "ETF", weight: 8, reference: 96.39, bear: 84, base: 108, bull: 122, conviction: 70, risk: 64, watch: "Long rates, REIT spreads, and CRE credit stress" },
-  NVDA: { name: "NVIDIA", type: "Equity", weight: 12, reference: 211.95, bear: 160, base: 270, bull: 340, conviction: 87, risk: 58, watch: "AI infrastructure demand and data center margin durability" }
+  NVDA: { name: "NVIDIA", type: "Equity", weight: 12, reference: 211.95, bear: 160, base: 270, bull: 340, conviction: 87, risk: 58, watch: "AI infrastructure demand and data center margin durability" },
+  SPCX: { name: "SpaceX", type: "Equity", weight: 5, reference: 153, bear: 115, base: 175, bull: 225, conviction: 73, risk: 52, watch: "Float, lockups, launch cadence, and Starlink demand" },
+  URNM: { name: "Sprott Uranium Miners ETF", type: "ETF", weight: 6, reference: 53.26, bear: 42, base: 66, bull: 84, conviction: 79, risk: 56, watch: "Uranium term price, utility contracting, and nuclear policy support" },
+  COPX: { name: "Global X Copper Miners ETF", type: "ETF", weight: 6, reference: 76.48, bear: 60, base: 92, bull: 116, conviction: 76, risk: 58, watch: "Copper inventories, grid capex, and industrial demand" },
+  TLT: { name: "iShares 20+ Year Treasury Bond ETF", type: "Treasury ETF / Hedge", direction: "Short", weight: 4, reference: 87.35, bear: 100, base: 82, bull: 72, conviction: 68, risk: 48, watch: "10-year and 30-year yields, real rates, and Treasury auction demand" }
 };
 
 const equitySymbols = Object.entries(book)
@@ -223,9 +227,10 @@ async function gatherQuotes() {
 }
 
 function classifyPosition(symbol, position, quoteData) {
-  const targetGapPct = ((position.base - quoteData.price) / quoteData.price) * 100;
-  const bullGapPct = ((position.bull - quoteData.price) / quoteData.price) * 100;
-  const drawdownToBearPct = ((position.bear - quoteData.price) / quoteData.price) * 100;
+  const directionMultiplier = position.direction === "Short" ? -1 : 1;
+  const targetGapPct = (((position.base - quoteData.price) / quoteData.price) * 100) * directionMultiplier;
+  const bullGapPct = (((position.bull - quoteData.price) / quoteData.price) * 100) * directionMultiplier;
+  const drawdownToBearPct = (((position.bear - quoteData.price) / quoteData.price) * 100) * directionMultiplier;
   const move = quoteData.changePct;
   const technical = buildTechnicalSetup(position, quoteData, targetGapPct);
 

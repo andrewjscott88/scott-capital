@@ -158,6 +158,87 @@ const positions = {
     risks: ["Valuation compression", "AI capex digestion", "Customer concentration", "Custom silicon competition"],
     invalidation: "The thesis weakens if AI infrastructure demand slows materially while margins or competitive position compress.",
     monitor: ["Data center revenue", "Gross margin", "Hyperscaler capex", "Backlog and supply commentary"]
+  },
+  SPCX: {
+    name: "SpaceX",
+    type: "Equity",
+    reference: 153,
+    bear: 115,
+    base: 175,
+    bull: 225,
+    conviction: 73,
+    scores: { momentum: 62, fundamentals: 76, liquidity: 74, risk: 52, narrative: 92 },
+    summary:
+      "SPCX adds public equity exposure to space infrastructure, launch, satellite connectivity, and defense-adjacent demand. The thesis is treated as early-stage public-market evidence, not a mature trading history.",
+    whyNow:
+      "The position is monitored as newly public space infrastructure optionality where market structure, float, index inclusion, and early analyst coverage can matter as much as operating evidence.",
+    valuation:
+      "Base case assumes the post-IPO valuation can stabilize while the market gets better evidence on revenue durability, margins, and long-term capital needs.",
+    catalysts: ["Launch cadence", "Starlink demand", "Defense and government contracts", "Index inclusion and institutional coverage"],
+    risks: ["Post-IPO volatility", "Valuation compression", "Insider supply", "Execution and capital intensity"],
+    invalidation: "The thesis weakens if post-IPO supply pressure and valuation compression persist while operating evidence fails to improve.",
+    monitor: ["Float and lockup schedule", "Launch cadence", "Starlink subscriber trends", "Government contract flow"]
+  },
+  URNM: {
+    name: "Sprott Uranium Miners ETF",
+    type: "ETF",
+    reference: 53.26,
+    bear: 42,
+    base: 66,
+    bull: 84,
+    conviction: 79,
+    scores: { momentum: 74, fundamentals: 84, liquidity: 70, risk: 56, narrative: 86 },
+    summary:
+      "URNM adds uranium miner exposure as a nuclear fuel and AI power-demand bottleneck sleeve. The thesis is tied to grid reliability, energy security, nuclear policy support, and long-cycle uranium supply constraints.",
+    whyNow:
+      "The book already owns AI demand through compute and optionality. URNM adds a second-order expression of the power system needed to support data centers and electrification.",
+    valuation:
+      "Base case assumes uranium equities can re-rate if contract pricing, nuclear policy, and utility demand remain supportive without requiring a near-term commodity squeeze.",
+    catalysts: ["Nuclear supply-chain policy support", "Utility contracting", "Data-center power demand", "Uranium supply discipline"],
+    risks: ["Miner volatility", "Policy delays", "Commodity pullback", "ETF concentration and liquidity risk"],
+    invalidation: "The thesis weakens if nuclear policy support stalls, uranium contract pricing softens, or miners decouple negatively from the fuel-demand thesis.",
+    monitor: ["Uranium term price", "Utility contracting", "Nuclear policy actions", "Miner cost inflation"]
+  },
+  COPX: {
+    name: "Global X Copper Miners ETF",
+    type: "ETF",
+    reference: 76.48,
+    bear: 60,
+    base: 92,
+    bull: 116,
+    conviction: 76,
+    scores: { momentum: 78, fundamentals: 80, liquidity: 76, risk: 58, narrative: 82 },
+    summary:
+      "COPX adds copper miner exposure as a grid, electrification, and data-center infrastructure sleeve. It is designed to complement AI and hard-asset exposure through the physical conductor layer.",
+    whyNow:
+      "AI, grid modernization, transmission, and electrification require physical materials. COPX adds exposure to that bottleneck without simply adding more megacap technology beta.",
+    valuation:
+      "Base case assumes copper miners participate if demand remains firm and supply stays constrained, while recognizing that miners can lag spot copper when costs or country risk rise.",
+    catalysts: ["Grid modernization", "AI data-center buildout", "Copper supply deficits", "Industrial capex recovery"],
+    risks: ["China slowdown", "Commodity cyclicality", "Cost inflation", "Mine disruption or jurisdiction risk"],
+    invalidation: "The thesis weakens if copper demand disappoints, refined-market tightness fades, or miner margins compress despite constructive spot prices.",
+    monitor: ["Copper spot and inventories", "China industrial demand", "Grid capex", "Miner margin commentary"]
+  },
+  TLT: {
+    name: "iShares 20+ Year Treasury Bond ETF",
+    type: "Treasury ETF / Hedge",
+    direction: "Short",
+    reference: 87.35,
+    bear: 100,
+    base: 82,
+    bull: 72,
+    conviction: 68,
+    scores: { momentum: 60, fundamentals: 72, liquidity: 94, risk: 48, narrative: 66 },
+    summary:
+      "Short TLT is a duration hedge, not a growth short. The sleeve is intended to offset pressure from higher long rates, term-premium risk, and discount-rate sensitivity elsewhere in the book.",
+    whyNow:
+      "The book contains rate-sensitive real assets, growth equities, crypto beta, and speculative optionality. A short TLT hedge keeps that upside while reducing exposure to another duration shock.",
+    valuation:
+      "Base case assumes long rates stay elevated enough for TLT to remain under pressure; the bull case for the hedge is a further decline in long-duration Treasury prices.",
+    catalysts: ["Higher term premium", "Sticky inflation", "Hawkish Fed repricing", "Weak long-bond demand"],
+    risks: ["Growth slowdown", "Fast rate-cut pricing", "Flight-to-quality bid", "Deflationary shock"],
+    invalidation: "The hedge weakens if the market shifts decisively toward lower long yields and TLT rallies through the bear case.",
+    monitor: ["10-year and 30-year yields", "Real yields", "Fed path", "Treasury auction demand"]
   }
 };
 
@@ -209,6 +290,30 @@ const plainEnglish = {
     whyOwn: "It is the core AI infrastructure exposure in the equity book.",
     changeMind: "The thesis weakens if AI infrastructure demand slows or margins compress materially.",
     risk: "Depends on continued AI spending."
+  },
+  SPCX: {
+    what: "SPCX is the public equity ticker for SpaceX exposure.",
+    whyOwn: "It adds space infrastructure, launch, satellite connectivity, and defense-adjacent optionality to the book.",
+    changeMind: "The thesis weakens if post-IPO supply pressure, valuation compression, or execution risk overwhelms operating progress.",
+    risk: "Newly public shares can be volatile while the market learns how to price the business."
+  },
+  URNM: {
+    what: "URNM is an ETF focused on uranium miners and related nuclear-fuel companies.",
+    whyOwn: "It adds exposure to the fuel side of nuclear power demand, energy security, and AI-related electricity needs.",
+    changeMind: "The thesis weakens if policy support fades, contract pricing softens, or miners fail to reflect the uranium demand setup.",
+    risk: "Uranium miners can be highly volatile and policy-sensitive."
+  },
+  COPX: {
+    what: "COPX is an ETF holding copper-mining companies.",
+    whyOwn: "It adds exposure to the copper and grid infrastructure needed for AI, power, and electrification buildout.",
+    changeMind: "The thesis weakens if industrial demand slows, copper inventories rise, or miners lose margin power.",
+    risk: "Copper miners are cyclical and can sell off hard in economic slowdowns."
+  },
+  TLT: {
+    what: "TLT is an ETF of long-duration U.S. Treasury bonds; this book treats it as a short hedge sleeve.",
+    whyOwn: "A short TLT position can help offset the book's sensitivity to higher long rates and duration pressure.",
+    changeMind: "The hedge weakens if growth slows and long Treasury prices rally as markets price lower rates.",
+    risk: "Short bond exposure can lose money quickly if yields fall."
   }
 };
 
@@ -407,7 +512,11 @@ function renderTickerTape() {
   tickerTape.innerHTML = Object.keys(positions)
     .map((symbol) => {
       const quote = getQuote(symbol);
-      const change = Number.isFinite(quote.changePct) ? quoteChangeLabel(quote) : freshnessLabels[quoteFreshness(quote)];
+      const change = Number.isFinite(quote.changePct)
+        ? quoteChangeLabel(quote)
+        : positions[symbol]?.direction === "Short"
+          ? "Short hedge"
+          : freshnessLabels[quoteFreshness(quote)];
       const direction = Number.isFinite(quote.changePct) && quote.changePct < 0 ? "negative" : "positive";
       return `<span><b>${symbol}</b> ${quotePriceLabel(quote)} <em class="${direction}">${change}</em></span>`;
     })
@@ -475,8 +584,12 @@ function renderPositionCards() {
       const quote = getQuote(symbol);
       const meta = bookMeta(symbol);
       const freshness = quoteFreshness(quote);
+      const isShort = position.direction === "Short" || meta.direction === "Short";
+      const scenarioLabels = isShort
+        ? { bear: "Bear (TLT up)", base: "Base", bull: "Bull (TLT down)" }
+        : { bear: "Bear", base: "Base", bull: "Bull" };
       return `
-        <article class="position-card current-book-card reveal" id="${symbol.toLowerCase()}-position" data-symbol="${symbol}">
+        <article class="position-card current-book-card reveal" id="${symbol.toLowerCase()}-memo" data-symbol="${symbol}">
           <div class="position-topline">
             <div>
               <span class="ticker">${symbol}</span>
@@ -499,9 +612,9 @@ function renderPositionCards() {
           </div>
           <p>${text(meta.thesisSummary)}</p>
           <div class="target-strip">
-            <div><span>Bear</span><strong>${money(position.bear)}</strong></div>
-            <div><span>Base</span><strong>${money(position.base)}</strong></div>
-            <div><span>Bull</span><strong>${money(position.bull)}</strong></div>
+            <div><span>${text(scenarioLabels.bear)}</span><strong>${money(position.bear)}</strong></div>
+            <div><span>${text(scenarioLabels.base)}</span><strong>${money(position.base)}</strong></div>
+            <div><span>${text(scenarioLabels.bull)}</span><strong>${money(position.bull)}</strong></div>
           </div>
           <div class="freshness-line">
             ${DataFreshnessBadge(freshness)}
@@ -509,6 +622,7 @@ function renderPositionCards() {
           </div>
           <div class="current-book-fields">
             <div><span>Displayed price</span><strong>${quotePriceLabel(quote)}</strong></div>
+            <div><span>Direction</span><strong>${text(isShort ? "Short hedge" : "Long research exposure")}</strong></div>
             <div><span>Eveningstar AI signal</span><strong>${text(meta.signalState)}</strong></div>
             <div><span>Key risk</span><strong>${text(meta.keyRisk)}</strong></div>
           </div>
@@ -549,6 +663,7 @@ function renderTerminalDetail() {
   const plain = plainEnglish[activeMemo];
   const quote = getQuote(activeMemo);
   const freshness = quoteFreshness(quote);
+  const isShort = position.direction === "Short";
 
   terminalDetail.innerHTML = `
     <p class="section-label">Research Terminal</p>
@@ -561,6 +676,7 @@ function renderTerminalDetail() {
     </div>
     <div class="memo-grid">
       <article><span>Executive Summary</span><p>${text(position.summary)}</p></article>
+      <article><span>Position Direction</span><p>${text(isShort ? "Short hedge. Lower TLT prices are favorable for this sleeve; a TLT rally is the primary hedge risk." : "Long research exposure. Higher prices are favorable when thesis evidence remains intact.")}</p></article>
       <article><span>Plain English</span><p>${text(plain.what)} ${text(plain.whyOwn)} Main risk: ${text(plain.risk)}</p></article>
       <article>
         <span>Latest Market Intelligence</span>
@@ -622,7 +738,7 @@ function renderResearchArchive(activeCategory = "All") {
             </div>
             <p>${text(entry.summary)}</p>
             <small>${text(entry.readTime || "Read time unavailable")}</small>
-            <a href="${text(entry.href)}">Read full memo</a>
+            <a href="${text(entry.href)}">${text(entry.linkLabel || "Read full memo")}</a>
           </article>
         `)
         .join("")
@@ -694,8 +810,42 @@ function memoFromHash() {
   return match ? match[1].toUpperCase() : "";
 }
 
+function memoHash(symbol) {
+  return `#${String(symbol || "").toLowerCase()}-memo`;
+}
+
 function preferredScrollBehavior() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
+function scrollActiveMemo(behavior = preferredScrollBehavior()) {
+  window.requestAnimationFrame(() => {
+    document.getElementById(`${activeMemo.toLowerCase()}-memo`)?.scrollIntoView({
+      behavior,
+      block: "start"
+    });
+  });
+}
+
+function activateMemo(symbol, { updateHash = false, scroll = false, behavior } = {}) {
+  const nextMemo = String(symbol || "").toUpperCase();
+  if (!positions[nextMemo]) {
+    return false;
+  }
+
+  activeMemo = nextMemo;
+  renderTerminalNav();
+  renderTerminalDetail();
+
+  if (updateHash && window.location.hash !== memoHash(activeMemo)) {
+    window.history.pushState(null, "", memoHash(activeMemo));
+  }
+
+  if (scroll) {
+    scrollActiveMemo(behavior);
+  }
+
+  return true;
 }
 
 researchFilterButtons.forEach((button) => {
@@ -714,21 +864,13 @@ document.addEventListener("click", (event) => {
   const memoButton = event.target.closest("[data-memo-symbol]");
   if (memoButton) {
     event.preventDefault();
-    activeMemo = memoButton.dataset.memoSymbol;
-    renderTerminalNav();
-    renderTerminalDetail();
-    document.getElementById(`${activeMemo.toLowerCase()}-memo`)?.scrollIntoView({
-      behavior: preferredScrollBehavior(),
-      block: "start"
-    });
+    activateMemo(memoButton.dataset.memoSymbol, { updateHash: true, scroll: true });
     return;
   }
 
   const terminalButton = event.target.closest("[data-terminal-symbol]");
   if (terminalButton) {
-    activeMemo = terminalButton.dataset.terminalSymbol;
-    renderTerminalNav();
-    renderTerminalDetail();
+    activateMemo(terminalButton.dataset.terminalSymbol, { updateHash: true, scroll: true });
   }
 });
 
@@ -741,10 +883,9 @@ renderAll();
 loadQuotes();
 
 if (positions[hashedMemo]) {
-  window.requestAnimationFrame(() => {
-    document.getElementById(`${activeMemo.toLowerCase()}-memo`)?.scrollIntoView({
-      behavior: "auto",
-      block: "start"
-    });
-  });
+  scrollActiveMemo("auto");
 }
+
+window.addEventListener?.("hashchange", () => {
+  activateMemo(memoFromHash(), { scroll: true });
+});

@@ -13,10 +13,14 @@ const fallbackQuotes = {
   SLV: { symbol: "SLV", price: 70.11, changePct: null, source: "Model reference", stale: true },
   IAU: { symbol: "IAU", price: 89.25, changePct: null, source: "Model reference", stale: true },
   VNQ: { symbol: "VNQ", price: 96.39, changePct: null, source: "Model reference", stale: true },
-  NVDA: { symbol: "NVDA", price: 211.95, changePct: null, source: "Model reference", stale: true }
+  NVDA: { symbol: "NVDA", price: 211.95, changePct: null, source: "Model reference", stale: true },
+  SPCX: { symbol: "SPCX", price: 153, changePct: null, source: "Model reference", stale: true },
+  URNM: { symbol: "URNM", price: 53.26, changePct: null, source: "Model reference", stale: true },
+  COPX: { symbol: "COPX", price: 76.48, changePct: null, source: "Model reference", stale: true },
+  TLT: { symbol: "TLT", price: 87.35, changePct: null, source: "Model reference", stale: true }
 };
 
-const equitySymbols = ["TSLA", "MSTR", "SLV", "IAU", "VNQ", "NVDA"];
+const equitySymbols = ["TSLA", "MSTR", "SLV", "IAU", "VNQ", "NVDA", "SPCX", "URNM", "COPX", "TLT"];
 const candlesEdgeBaseUrl = normalizeBaseUrl(process.env.CANDLES_EDGE_BASE_URL || "");
 
 const mimeTypes = {

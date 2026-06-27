@@ -1,5 +1,5 @@
 window.ScottCapitalCurrentBook = {
-  lastUpdated: "May 19, 2026 research snapshot",
+  lastUpdated: "June 26, 2026 research snapshot",
   disclaimer:
     "Current book information is provided for general research context only and may be delayed, incomplete, or stale. It is not investment advice or a recommendation.",
   positions: {
@@ -90,19 +90,66 @@ window.ScottCapitalCurrentBook = {
       keyRisk: "AI capex digestion, valuation compression, or custom silicon competition can reduce asymmetry.",
       signalState: "High conviction snapshot",
       memoHref: "/positions#nvda-memo"
+    },
+    SPCX: {
+      symbol: "SPCX",
+      name: "SpaceX",
+      assetClass: "Public Equity",
+      role: "Space infrastructure and post-IPO optionality",
+      thesisSummary:
+        "Public-market exposure to launch, satellite connectivity, defense, and space infrastructure themes with explicit post-IPO volatility risk.",
+      keyRisk: "Valuation compression, limited post-IPO trading history, insider supply, or execution risk can overwhelm the long-term space infrastructure thesis.",
+      signalState: "New position snapshot",
+      memoHref: "/positions#spcx-memo"
+    },
+    URNM: {
+      symbol: "URNM",
+      name: "Sprott Uranium Miners ETF",
+      assetClass: "ETF",
+      role: "Nuclear fuel and AI power demand bottleneck",
+      thesisSummary:
+        "Long exposure to uranium miners as a focused way to monitor nuclear fuel, energy security, data-center power demand, and grid-reliability bottlenecks.",
+      keyRisk: "Uranium equities are volatile and depend on policy follow-through, contract pricing, supply discipline, and risk appetite for miners.",
+      signalState: "New position snapshot",
+      memoHref: "/positions#urnm-memo"
+    },
+    COPX: {
+      symbol: "COPX",
+      name: "Global X Copper Miners ETF",
+      assetClass: "ETF",
+      role: "Copper, grid, and electrification infrastructure",
+      thesisSummary:
+        "Long exposure to copper miners as a physical-infrastructure complement to AI, data-center power demand, grid modernization, and electrification themes.",
+      keyRisk: "Copper miners can fall sharply if industrial demand weakens, China slows, costs rise, or AI/grid demand disappoints.",
+      signalState: "New position snapshot",
+      memoHref: "/positions#copx-memo"
+    },
+    TLT: {
+      symbol: "TLT",
+      name: "iShares 20+ Year Treasury Bond ETF",
+      assetClass: "Treasury ETF / Hedge",
+      role: "Short duration hedge",
+      direction: "Short",
+      thesisSummary:
+        "Short exposure used as a liquid hedge against long-duration rate risk and term-premium pressure embedded in growth, crypto, and rate-sensitive real-asset sleeves.",
+      keyRisk: "The hedge can lose money if growth weakens, inflation pressure fades, or Treasury yields fall quickly as markets price rate cuts.",
+      signalState: "New hedge snapshot",
+      memoHref: "/positions#tlt-memo"
     }
   },
   exposure: [
-    { label: "Crypto", value: 25, detail: "BTC and SOL direct crypto exposure." },
-    { label: "Metals", value: 19, detail: "SLV and IAU hard-asset hedges." },
-    { label: "Public Equities", value: 37, detail: "TSLA, MSTR, and NVDA equity optionality." },
-    { label: "Real Assets", value: 8, detail: "VNQ real-estate exposure." },
-    { label: "Cash / Reserve", value: 11, detail: "Displayed reserve flexibility." }
+    { label: "Crypto", value: 23, detail: "BTC and SOL direct crypto exposure." },
+    { label: "Metals", value: 16, detail: "SLV and IAU hard-asset hedges." },
+    { label: "Public Equities", value: 34, detail: "TSLA, MSTR, NVDA, and SPCX equity optionality." },
+    { label: "Infrastructure / Materials", value: 14, detail: "URNM and COPX physical bottleneck exposure." },
+    { label: "Real Assets", value: 7, detail: "VNQ real-estate exposure." },
+    { label: "Duration Hedge", value: 4, detail: "Short TLT hedge against long-rate pressure." },
+    { label: "Cash / Reserve", value: 2, detail: "Displayed reserve flexibility." }
   ],
   riskBuckets: [
     {
       label: "High beta",
-      positions: ["SOL", "MSTR", "TSLA"],
+      positions: ["SOL", "MSTR", "TSLA", "SPCX", "URNM"],
       summary: "Higher-volatility sleeves where price can move faster than thesis evidence."
     },
     {
@@ -112,13 +159,23 @@ window.ScottCapitalCurrentBook = {
     },
     {
       label: "Hard assets",
-      positions: ["SLV", "IAU"],
-      summary: "Metal exposures that can diversify nominal-asset risk but remain rate and dollar sensitive."
+      positions: ["SLV", "IAU", "URNM", "COPX"],
+      summary: "Metal and mining exposures that can diversify nominal-asset risk but remain cyclical and dollar sensitive."
     },
     {
       label: "Equity execution",
-      positions: ["TSLA", "NVDA", "VNQ"],
+      positions: ["TSLA", "NVDA", "SPCX", "VNQ"],
       summary: "Public equities where operating execution, valuation, or rate sensitivity can change the setup."
+    },
+    {
+      label: "Post-IPO / supply",
+      positions: ["SPCX"],
+      summary: "Newly public equity exposure where float, lockups, coverage, and valuation resets require close monitoring."
+    },
+    {
+      label: "Duration hedge",
+      positions: ["TLT"],
+      summary: "Short Treasury-duration exposure used to offset rate and term-premium pressure elsewhere in the book."
     }
   ],
   scenarioFramework: [

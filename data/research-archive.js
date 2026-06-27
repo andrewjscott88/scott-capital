@@ -59,7 +59,7 @@ window.ScottCapitalResearchArchive = [
     slug: "portfolio-exposure-cash-reserve",
     date: "2026-05-19",
     category: "Risk Note",
-    symbols: ["BTC", "SOL", "TSLA", "MSTR", "SLV", "IAU", "VNQ", "NVDA"],
+    symbols: ["BTC", "SOL", "TSLA", "MSTR", "SLV", "IAU", "VNQ", "NVDA", "SPCX", "URNM", "COPX", "TLT"],
     readTime: "7 min read",
     summary:
       "This framework explains how the public book groups exposure across crypto, metals, public equities, real assets, and cash/reserve. It is a research map for concentration, liquidity, and flexibility, not a portfolio recommendation.",
@@ -97,5 +97,53 @@ window.ScottCapitalResearchArchive = [
     summary:
       "NVIDIA is framed as the core AI infrastructure exposure in the equity sleeve. The memo reviews data-center demand, margin durability, platform depth, supply, customer concentration, and custom-chip competition.",
     href: "/research/nvidia"
+  },
+  {
+    title: "SPCX Position Snapshot",
+    slug: "spcx-position-snapshot",
+    date: "2026-06-25",
+    category: "Position Memo",
+    symbols: ["SPCX"],
+    readTime: "4 min read",
+    summary:
+      "SPCX is added as a new public equity research position tied to SpaceX and space infrastructure optionality. The starter snapshot focuses on post-IPO volatility, valuation discipline, float and lockup dynamics, launch cadence, Starlink demand, and government or defense-adjacent contract flow.",
+    href: "/positions#spcx-memo",
+    linkLabel: "Open position detail"
+  },
+  {
+    title: "URNM Position Snapshot",
+    slug: "urnm-position-snapshot",
+    date: "2026-06-26",
+    category: "Position Memo",
+    symbols: ["URNM"],
+    readTime: "4 min read",
+    summary:
+      "URNM is added as a uranium miners sleeve tied to nuclear fuel, energy security, grid reliability, and AI-related electricity demand. The starter snapshot focuses on policy follow-through, uranium contracting, miner volatility, supply discipline, and the risk that commodity equities overshoot the underlying fuel thesis.",
+    href: "/positions#urnm-memo",
+    linkLabel: "Open position detail"
+  },
+  {
+    title: "COPX Position Snapshot",
+    slug: "copx-position-snapshot",
+    date: "2026-06-26",
+    category: "Position Memo",
+    symbols: ["COPX"],
+    readTime: "4 min read",
+    summary:
+      "COPX is added as a copper miners sleeve tied to grid modernization, electrification, AI data-center buildout, and physical infrastructure bottlenecks. The starter snapshot focuses on copper demand, inventories, China sensitivity, miner margins, and cost or jurisdiction risk.",
+    href: "/positions#copx-memo",
+    linkLabel: "Open position detail"
+  },
+  {
+    title: "Short TLT Duration Hedge Snapshot",
+    slug: "short-tlt-duration-hedge-snapshot",
+    date: "2026-06-26",
+    category: "Risk Note",
+    symbols: ["TLT"],
+    readTime: "4 min read",
+    summary:
+      "Short TLT is added as a duration hedge against higher long rates, term-premium pressure, and discount-rate risk elsewhere in the book. The starter snapshot frames this as a hedge sleeve, not a standalone macro prediction, with key risk if long Treasury prices rally.",
+    href: "/positions#tlt-memo",
+    linkLabel: "Open hedge detail"
   }
 ];
