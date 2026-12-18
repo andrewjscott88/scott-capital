@@ -1,11 +1,11 @@
 {
-  "name": "scott-capital-web",
+  "name": "scott-capital",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check script.js && node --check nav.js && node --check data/current-book.js && node --check data/research-archive.js && node --check lambda/index.mjs && node --check agent/index.mjs && node --check tests/smoke.test.mjs",
-    "test": "node tests/smoke.test.mjs",
-    "build": "node --check server.js && node --check script.js && node --check nav.js && node --check data/current-book.js && node --check data/research-archive.js && node --check lambda/index.mjs && node --check agent/index.mjs && node --check tests/smoke.test.mjs && node tests/smoke.test.mjs"
+    "test": "node --test"
   }
 }

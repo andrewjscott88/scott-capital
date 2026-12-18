@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio review · Scott Capital</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="#book"><img width="36" height="36" src="/mark.svg" alt="">Scott Capital</a>
+      <nav aria-label="Main">
+        <a href="#book">Portfolio</a><a href="#research">Research</a><a href="#snapshots">Snapshots</a>
+      </nav>
+      <div class="stamp"><i></i>Offline · Synthetic</div>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to review the fictional portfolio.</noscript>
+    <section id="book" hidden>
+      <div class="heading">
+        <div><div class="overline">Allocation desk</div><h1>Portfolio review</h1></div>
+        <div class="actions">
+          <button id="csv"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export CSV</button>
+          <button id="save" class="primary">Save snapshot</button>
+        </div>
+      </div>
+      <div class="overview">
+        <div class="result">
+          <div id="case-label"></div>
+          <div id="ending"></div>
+          <p id="delta"></p>
+        </div>
+        <div class="cases">
+          <div class="eyeline">Price scenarios <span>Return on starting capital</span></div>
+          <div class="switch" role="group" aria-label="Choose a price scenario">
+            <button data-case="bear">Low</button>
+            <button data-case="base">Base</button>
+            <button data-case="bull">High</button>
+          </div>
+        </div>
+      </div>
+      <div class="desk">
+        <section class="paper positions">
+          <div class="section-head">
+            <div><h2>Positions</h2><p id="allocation"></p></div>
+            <button id="edit"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h11m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg>Edit inputs</button>
+          </div>
+          <div class="scroll">
+            <table>
+              <caption class="sr">Select a position to inspect its contribution and thesis</caption>
+              <thead><tr><th scope="col">Holding</th><th scope="col">Weight</th><th scope="col" class="wide">Price</th><th scope="col">Return</th><th scope="col">Impact</th></tr></thead>
+              <tbody id="rows"></tbody>
+              <tfoot id="totals"></tfoot>
+            </table>
+          </div>
+          <div class="footnote">Impact shows the change in portfolio units. Short positions gain when the reference price falls.</div>
+        </section>
+        <aside class="paper" id="detail" aria-label="Selected holding"></aside>
+      </div>
+      <section class="paper review">
+        <h2>Review queue</h2>
+        <p>Flags use the base price and current allocation in every scenario.</p>
+        <div id="queue"></div>
+      </section>
+    </section>
+    <section id="research" hidden>
+      <div class="heading"><div><div class="overline">Research archive</div><h1>Position memos</h1></div></div>
+      <div class="filters">
+        <label>Search memos <input type="search" id="search" placeholder="Name, code or keyword"></label>
+        <label>Group <select id="group"></select></label>
+        <span id="count" role="status"></span>
+      </div>
+      <div id="memos"></div>
+    </section>
+    <section id="snapshots" hidden>
+      <div class="heading">
+        <div><div class="overline">Local archive</div><h1>Snapshots</h1></div>
+        <div class="actions">
+          <button id="import">Import JSON</button>
+          <input hidden id="file" type="file" accept=".json,application/json">
+          <button id="json" class="primary">Export current JSON</button>
+        </div>
+      </div>
+      <p>Each snapshot holds six allocations and their scenario prices. Files and saved copies stay local.</p>
+      <div id="history"></div>
+      <div class="section-head"><p>Restoring or importing replaces the current inputs. Save any changes you want to keep first.</p>
+        <button id="reset">Restore original</button></div>
+    </section>
+    <details class="method">
+      <summary>Sources and calculation notes</summary>
+      <div class="columns">
+        <section><h3>Fictional ledger</h3><p>All names, memos, codes, weights, conviction scores and price inputs are invented for this exercise. The original book holds 1,000,000 synthetic units across six positions and a cash reserve. No market feeds are used.</p></section>
+        <section><h3>One common horizon</h3><p>Low, base and high refer to each underlying price. Each impact equals allocated units × (target − reference) ÷ reference, reversed for shorts. Impacts round to hundredths before summation. Reserve earns zero. Costs and financing are excluded.</p></section>
+        <section><h3>Review rules</h3><p>A base return of at least 35% with conviction of at least 82, or a return at or below −10%, takes priority. Other holdings at 20% weight or more get a concentration flag. These are fictional review prompts, never trade instructions.</p></section>
+      </div>
+    </details>
+    <footer>Scott Capital &nbsp; / &nbsp; Synthetic portfolio · Fictional prices and positions</footer>
+  </main>
+  <dialog id="editor" aria-labelledby="edit-title">
+    <form id="draft">
+      <div class="overline">Scenario worksheet</div><h2 id="edit-title">Edit inputs</h2>
+      <p>Weights total up to 100%. Enter low, base and high prices in ascending order, including for the short position.</p>
+      <div class="scroll" id="fields"></div>
+      <div id="remaining"></div>
+      <p role="alert" id="error"></p>
+      <div class="actions"><button id="cancel" type="button">Cancel</button><button class="primary" type="submit">Apply changes</button></div>
+    </form>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

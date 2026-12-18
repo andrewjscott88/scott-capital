@@ -1,77 +1,50 @@
-# Scott Capital
+# Scott Capital · Offline portfolio review
 
-Institutional-style public research website for `scottcapital.tech`, powered by
-Eveningstar AI market-intelligence workflows.
+Review a fictional six-position portfolio, compare three price scenarios and trace each change in value to an allocation. All instruments, reference prices, convictions, cases and memos are invented. The unit of account is fictional.
 
-## Architecture
+## Run locally
 
-- Front end: crawlable static HTML route files plus shared `styles.css`,
-  `nav.js`, and `script.js` for the live book and research workflow.
-- Current book model: `data/current-book.js` provides the public `/positions`
-  metadata for roles, risk buckets, exposure sleeves, and scenario framing.
-- Research archive model: `data/research-archive.js` drives the dated
-  `/research` archive and category filters.
-- Routing: real route directories for `/about`, `/approach`, `/positions`,
-  `/research`, `/research/bitcoin`, `/research/solana`, `/research/tesla`,
-  `/research/mstr`, `/research/precious-metals`,
-  `/research/portfolio-exposure-cash-reserve`, `/research/nvidia`,
-  `/eveningstar-ai`, `/methodology`, `/legal`,
-  `/legal/disclosures`, `/legal/privacy`, `/legal/terms`,
-  `/legal/fraud-notice`, and `/legal/accessibility`.
-- Local runtime: `server.js` serves public assets and `/api/quotes`.
-- Quote API: `lambda/index.mjs` mirrors the local quote endpoint for production.
-- Market intelligence: `agent/index.mjs` writes `agent-state.json` on a schedule.
-- Deployment: `infra/deploy-aws.ps1` uploads static assets to S3, fronts them
-  with CloudFront, creates Lambda Function URLs, and schedules the agent runner.
+Use Node.js 22 or later. There are no dependencies to install, remote assets or data feeds.
 
-## Local Development
-
-```powershell
-docker compose up -d --build
+```sh
+npm start
 ```
 
-Open `http://localhost:8081`.
+Open [the local desk](http://127.0.0.1:8767/) in a modern browser. Stop with Ctrl+C. The server runs on IPv4 loopback only. For another port use `PORT=9000 node server.js`. You can also run `node server.js` without npm. Static files are read once when the server starts.
 
-Without Docker:
+## Review an allocation
 
-```powershell
-node server.js
+1. In **Portfolio**, switch between Low, Base and High. The first view uses 1,000,000 units, with 92% allocated and 8% held in reserve.
+2. Select a holding to inspect its reference price, price changes and signed contribution. **Read position memo** opens its research note. The archive supports group filters and keyword search.
+3. Choose **Save snapshot**, then **Edit inputs**. Lower Seven Quays from 24% to 20%. After applying the change, the reserve rises to 12% and the base ending value falls from 1,098,700 to 1,092,700.
+4. **Export CSV** includes individual rows, reserve and portfolio totals for all three cases. In **Snapshots**, compare returns, restore saved inputs or transfer the current book using JSON. Use only synthetic inputs.
+
+The browser saves applied changes and up to 20 explicit snapshots in local storage for the current origin. Use one editing tab. Concurrent tabs can overwrite one another. Storage restrictions or clearing browser data can remove saved work. Export the current JSON to keep a separate copy. The server never receives edits or imports.
+
+## Calculation and data conventions
+
+The original desk's signed scenario gaps, weighted portfolio calculations, review thresholds and searchable memo archive have been adapted for a self-contained ledger in [public/book.mjs](public/book.mjs). Every new browser profile begins with the same inputs.
+
+| Price case | CSV key | Change in units | Ending units | Return |
+| --- | --- | ---: | ---: | ---: |
+| Low | bear | −198,000 | 802,000 | −19.80% |
+| Base | base | +98,700 | 1,098,700 | +9.87% |
+| High | bull | +216,900 | 1,216,900 | +21.69% |
+
+Weights are nonnegative shares of starting capital, including the capital assigned to the short position. The unused portion stays in reserve at zero return. A position's impact is its allocated capital multiplied by the change from reference to scenario price, divided by reference price. The short reverses the sign. Each impact rounds to the nearest hundredth, with ties away from zero. The portfolio adds these rounded impacts to starting capital. Percentage displays are rounded separately.
+
+Low and High describe **underlying prices**. A short can gain in Low or lose more than its allocation in High. The book holds a single horizon fixed and omits financing, margin calls, fees and tax. It provides no execution or market access.
+
+The review queue always uses base returns. Positions with a base return of at least 35% and conviction of at least 82, or a base return at or below −10%, take priority. Other positions at 20% or more of starting capital get a concentration flag. Zero allocations are excluded.
+
+The JSON format uses version `paper-book-v1` and a `book` keyed by the six fixed position codes. Each record contains `weight` in basis points and `bear`, `base`, `bull` in hundredths of a unit. Imports are limited to 8 KiB. They require exact field sets, whole numbers, total weight at most 10,000 basis points and ordered prices between 1 and 999,999 hundredths. Export a copy to see the full format.
+
+## Verification
+
+```sh
+npm test
 ```
 
-## Checks
+The built-in test runner exercises the calculations, rounding, input validation, filters, JSON round trips, CSV reconciliation and local HTTP routes. An independent integer calculation checks every position across 128 reproducible portfolios and all three cases. These tests run without a browser. The review steps above exercise the interface separately.
 
-```powershell
-npm run check
-```
-
-The check script validates the Node server, browser scripts, quote Lambda, and
-agent runner syntax.
-
-## Production Shape
-
-- Static assets: Amazon S3
-- CDN/HTTPS/routing: Amazon CloudFront
-- Quote API: AWS Lambda Function URL behind CloudFront `/api/*`
-- Market intelligence: scheduled AWS Lambda writing `agent-state.json` to S3
-- Preferred data source: Candles Edge via `CANDLES_EDGE_BASE_URL`
-- DNS: Route 53 hosted zone for `scottcapital.tech`
-
-## Deploy To AWS
-
-```powershell
-.\infra\deploy-aws.ps1
-```
-
-To connect production to Candles Edge:
-
-```powershell
-.\infra\deploy-aws.ps1 -CandlesEdgeBaseUrl "https://www.candlesedge.com"
-```
-
-The script writes deployment outputs to `aws-deploy-output.json`.
-
-## Content Boundaries
-
-The public site intentionally avoids claims about AUM, performance, clients,
-registration status, and team facts. Legal, privacy, terms, and disclosure copy
-is written as public-facing site content and should stay conservative.
+The app uses [server.js](server.js) for static files and a read-only health endpoint at `/api/health`. [public/app.mjs](public/app.mjs) manages the interactive views and browser storage. No background processing is required.
