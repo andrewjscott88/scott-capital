@@ -115,7 +115,6 @@ $StaticRoutes = @(
   @{ Source = ".\research\precious-metals\index.html"; Key = "research/precious-metals" },
   @{ Source = ".\research\portfolio-exposure-cash-reserve\index.html"; Key = "research/portfolio-exposure-cash-reserve" },
   @{ Source = ".\research\nvidia\index.html"; Key = "research/nvidia" },
-  @{ Source = ".\eveningstar-ai\index.html"; Key = "eveningstar-ai" },
   @{ Source = ".\methodology\index.html"; Key = "methodology" },
   @{ Source = ".\legal\index.html"; Key = "legal" },
   @{ Source = ".\legal\disclosures\index.html"; Key = "legal/disclosures" },
@@ -132,7 +131,9 @@ foreach ($Route in $StaticRoutes) {
 
 $RemovedStaticKeys = @(
   "contact",
-  "contact/index.html"
+  "contact/index.html",
+  "eveningstar-ai",
+  "eveningstar-ai/index.html"
 )
 
 foreach ($Key in $RemovedStaticKeys) {

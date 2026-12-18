@@ -623,7 +623,7 @@ function renderPositionCards() {
           <div class="current-book-fields">
             <div><span>Displayed price</span><strong>${quotePriceLabel(quote)}</strong></div>
             <div><span>Direction</span><strong>${text(isShort ? "Short hedge" : "Long research exposure")}</strong></div>
-            <div><span>Eveningstar AI signal</span><strong>${text(meta.signalState)}</strong></div>
+            <div><span>Signal</span><strong>${text(meta.signalState)}</strong></div>
             <div><span>Key risk</span><strong>${text(meta.keyRisk)}</strong></div>
           </div>
           <a class="text-action" href="${text(meta.memoHref)}" data-memo-symbol="${symbol}">Open memo detail</a>

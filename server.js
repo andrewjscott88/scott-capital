@@ -64,7 +64,6 @@ const publicRoutes = new Map([
   ["/research/precious-metals", "/research/precious-metals/index.html"],
   ["/research/portfolio-exposure-cash-reserve", "/research/portfolio-exposure-cash-reserve/index.html"],
   ["/research/nvidia", "/research/nvidia/index.html"],
-  ["/eveningstar-ai", "/eveningstar-ai/index.html"],
   ["/methodology", "/methodology/index.html"],
   ["/legal", "/legal/index.html"],
   ["/legal/disclosures", "/legal/disclosures/index.html"],
@@ -75,8 +74,8 @@ const publicRoutes = new Map([
 ]);
 
 const structuredDataScriptHashes = [
-  "'sha256-g0WZrMhnJHn3bLK7eTRChEaAOgLSpUB9Bl4alJ9eetU='",
-  "'sha256-dAsVciy8uPo/CPnnWlE7q2GTNuG1aTVemR6m5QKaiic='",
+  "'sha256-9QsS5duDZkTYq5HmTaVXi63Ympj8Y+62+XJ7T7QI86c='",
+  "'sha256-3mLAoLTF3+sEbf+zCyovP/F/zo61JNeO58i88oV+w/4='",
   "'sha256-/6t+fgjPg6bF0hNB1dF4IVeafFScaiDIIiiIBguJ9/E='",
   "'sha256-WVNThpjhZ8hEWFC6ZjgIaF6Qnkam0OqC6AQjwbRGl+g='",
   "'sha256-JdsXlKpWcQDHdeIiHqtDWWWg2exGVs2iII2t2aWTgSk='",

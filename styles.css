@@ -128,18 +128,6 @@ textarea:focus-visible {
   font-size: 0.86rem;
 }
 
-.ai-badge {
-  flex: 0 0 auto;
-  border: 1px solid rgba(228, 202, 132, 0.44);
-  padding: 8px 11px;
-  color: var(--gold-soft);
-  background: rgba(255, 255, 255, 0.035);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .nav-toggle {
   display: none;
   width: 44px;
@@ -374,8 +362,7 @@ textarea:focus-visible {
 .positions h1,
 .positions h2,
 .workspace h1,
-.workspace h2,
-.footer h2 {
+.workspace h2 {
   margin: 0;
   letter-spacing: 0;
   line-height: 1.02;
@@ -501,7 +488,7 @@ textarea:focus-visible {
 .workspace > *,
 .footer > *,
 .book-snapshot > *,
-.ai-explainer > *,
+.research-review > *,
 .exposure-snapshot > *,
 .featured-research > *,
 .methodology-preview > *,
@@ -522,8 +509,7 @@ textarea:focus-visible {
 .positions h1,
 .positions h2,
 .workspace h1,
-.workspace h2,
-.footer h2 {
+.workspace h2 {
   max-width: 920px;
   font-size: clamp(2.2rem, 5vw, 4.7rem);
 }
@@ -844,78 +830,9 @@ textarea:focus-visible {
   color: var(--ink);
 }
 
-.eveningstar-page {
-  gap: clamp(34px, 6vw, 72px);
-}
-
-.ai-explainer-section {
+.methodology-section {
   display: grid;
   gap: 24px;
-}
-
-.ai-boundary-grid,
-.governance-grid,
-.ai-workflow-strip {
-  display: grid;
-  gap: 1px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  background: var(--line);
-}
-
-.ai-boundary-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.governance-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.ai-boundary-grid article,
-.governance-grid article,
-.ai-workflow-strip span {
-  min-height: 150px;
-  padding: 22px;
-  background: var(--panel);
-}
-
-.ai-boundary-grid span,
-.governance-grid span {
-  display: block;
-  color: var(--gold-soft);
-  font-size: 0.76rem;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.ai-boundary-grid p,
-.governance-grid p {
-  margin: 14px 0 0;
-  color: var(--muted);
-}
-
-.ai-boundary-grid p {
-  color: var(--ink);
-  font-size: clamp(1.05rem, 2vw, 1.32rem);
-  line-height: 1.25;
-}
-
-.ai-workflow-strip {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-
-.ai-workflow-strip span {
-  display: grid;
-  min-height: 118px;
-  place-items: center;
-  color: var(--ink);
-  font-size: 0.84rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
 }
 
 .page-hero {
@@ -1030,7 +947,7 @@ textarea:focus-visible {
 }
 
 .book-snapshot,
-.ai-explainer,
+.research-review,
 .exposure-snapshot,
 .featured-research,
 .methodology-preview,
@@ -1043,7 +960,7 @@ textarea:focus-visible {
   background: var(--panel-2);
 }
 
-.ai-explainer,
+.research-review,
 .methodology-preview {
   background: var(--black);
 }
@@ -1053,7 +970,7 @@ textarea:focus-visible {
 }
 
 .snapshot-grid,
-.ai-capability-grid,
+.review-steps,
 .exposure-snapshot-grid,
 .research-card-grid,
 .methodology-steps {
@@ -1071,7 +988,7 @@ textarea:focus-visible {
 }
 
 .snapshot-card,
-.ai-capability-grid article,
+.review-steps article,
 .exposure-snapshot-grid article,
 .research-card,
 .methodology-steps article {
@@ -1087,7 +1004,7 @@ textarea:focus-visible {
 }
 
 .snapshot-card span,
-.ai-capability-grid span,
+.review-steps span,
 .exposure-snapshot-grid span,
 .research-card span,
 .methodology-steps span {
@@ -1111,7 +1028,7 @@ textarea:focus-visible {
 .research-card p,
 .methodology-steps p,
 .exposure-snapshot-grid p,
-.ai-explainer p {
+.research-review p {
   margin: 0;
   color: var(--muted);
 }
@@ -1145,14 +1062,14 @@ textarea:focus-visible {
   color: var(--ink);
 }
 
-.ai-explainer {
+.research-review {
   display: grid;
   grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1.05fr);
   gap: clamp(28px, 5vw, 64px);
   align-items: start;
 }
 
-.ai-explainer h2,
+.research-review h2,
 .book-snapshot h2,
 .exposure-snapshot h2,
 .featured-research h2,
@@ -1163,21 +1080,21 @@ textarea:focus-visible {
   line-height: 1.04;
 }
 
-.ai-explainer > div > p:not(.section-label) {
+.research-review > div > p:not(.section-label) {
   max-width: 720px;
   margin-top: 18px;
   font-size: clamp(1.05rem, 2vw, 1.22rem);
 }
 
-.ai-capability-grid {
+.review-steps {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.ai-capability-grid article {
+.review-steps article {
   min-height: 132px;
 }
 
-.ai-capability-grid strong {
+.review-steps strong {
   display: block;
   margin-top: 14px;
   font-size: 1.15rem;
@@ -2563,7 +2480,8 @@ textarea:focus-visible {
 }
 
 .footer {
-  align-items: flex-start;
+  align-items: center;
+  padding-block: clamp(24px, 5vw, 56px);
   justify-content: space-between;
   gap: 34px;
   border-top: 1px solid var(--line);
@@ -2590,7 +2508,7 @@ textarea:focus-visible {
 
 .footer p {
   margin: 0;
-  color: var(--muted);
+  color: var(--gold-soft);
 }
 
 .footer-links {
@@ -2664,14 +2582,8 @@ textarea:focus-visible {
   .snapshot-grid,
   .exposure-snapshot-grid,
   .current-book-summary,
-  .scenario-framework-grid,
-  .ai-boundary-grid,
-  .governance-grid {
+  .scenario-framework-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .ai-workflow-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .quote-grid,
@@ -2688,7 +2600,7 @@ textarea:focus-visible {
   .plain-summary,
   .trust-architecture,
   .trust-strip,
-  .ai-explainer,
+  .research-review,
   .research-card-grid,
   .methodology-preview,
   .principles,
@@ -2701,9 +2613,6 @@ textarea:focus-visible {
   .legal-links,
   .contact-layout,
   .research-archive-grid,
-  .ai-boundary-grid,
-  .governance-grid,
-  .ai-workflow-strip,
   .process-list article,
   .current-book-summary,
   .scenario-framework-grid,
@@ -2817,11 +2726,6 @@ textarea:focus-visible {
     min-height: 34px;
   }
 
-  .ai-badge {
-    width: 100%;
-    text-align: center;
-  }
-
   .hero {
     min-height: 88svh;
     padding-top: 252px;
@@ -2926,7 +2830,7 @@ textarea:focus-visible {
   }
 
   .snapshot-grid,
-  .ai-capability-grid,
+  .review-steps,
   .exposure-snapshot-grid,
   .research-card-grid,
   .methodology-steps {
@@ -3026,10 +2930,6 @@ textarea:focus-visible {
   .nav-js .nav-button.active {
     background: rgba(228, 202, 132, 0.1);
     text-decoration: none;
-  }
-
-  .nav-js .site-header .ai-badge {
-    display: none;
   }
 
   .nav-js .hero {

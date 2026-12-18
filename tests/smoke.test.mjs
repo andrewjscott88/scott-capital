@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
@@ -23,7 +24,6 @@ const htmlRoutes = [
   "/research/precious-metals",
   "/research/portfolio-exposure-cash-reserve",
   "/research/nvidia",
-  "/eveningstar-ai",
   "/methodology",
   "/legal",
   "/legal/disclosures",
@@ -49,7 +49,7 @@ const assetRoutes = [
 
 const removedRoutes = ["/contact"];
 
-const primaryNavLinks = ["/", "/approach", "/positions", "/research", "/eveningstar-ai", "/about"];
+const primaryNavLinks = ["/", "/approach", "/positions", "/research", "/about"];
 const legalLinks = [
   "/legal",
   "/methodology",
@@ -142,9 +142,16 @@ function extractAttributeReferences(html) {
     .filter(Boolean);
 }
 
-function checkJsonLd(route, html) {
+function checkPublicCopy(route, body) {
+  // Report only the path so a failing check never logs the address.
+  assert(!/mailto:|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(body), `${route} exposes an email address or mail link`);
+}
+
+function checkJsonLd(route, html, policy) {
   const scripts = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
   for (const script of scripts) {
+    const hash = createHash("sha256").update(script[1]).digest("base64");
+    assert(policy.includes(`'sha256-${hash}'`), `${route} JSON-LD does not match the content security policy`);
     try {
       JSON.parse(script[1].trim());
     } catch (error) {
@@ -191,7 +198,8 @@ async function checkClientScriptsExecute() {
   vm.runInContext(await readFile(path.join(root, "script.js"), "utf8"), context);
 }
 
-function checkHtmlRoute(route, html) {
+function checkHtmlRoute(route, html, policy) {
+  checkPublicCopy(route, html);
   assert((html.match(/<h1\b/gi) || []).length === 1, `${route} should have exactly one h1`);
   assert(/<title>[^<]+<\/title>/i.test(html), `${route} is missing a title`);
   assert(/<meta\s+name=["']description["']\s+content=["'][^"']+["']/i.test(html), `${route} is missing a meta description`);
@@ -220,7 +228,7 @@ function checkHtmlRoute(route, html) {
   }
 
   checkImages(route, html);
-  checkJsonLd(route, html);
+  checkJsonLd(route, html, policy);
 }
 
 async function main() {
@@ -243,12 +251,15 @@ async function main() {
       assert(response.statusCode === 200, `${route} returned ${response.statusCode}`);
       assert(String(response.headers["content-type"] || "").includes("text/html"), `${route} did not return HTML`);
       pages.set(route, response.body);
-      checkHtmlRoute(route, response.body);
+      checkHtmlRoute(route, response.body, response.headers["content-security-policy"] || "");
     }
 
     for (const route of assetRoutes) {
       const response = await requestPath(route);
       assert(response.statusCode === 200, `${route} returned ${response.statusCode}`);
+      if (!route.endsWith(".jpg")) {
+        checkPublicCopy(route, response.body);
+      }
     }
 
     for (const route of removedRoutes) {

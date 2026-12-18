@@ -77,17 +77,6 @@ window.ScottCapitalResearchArchive = [
     href: "/methodology"
   },
   {
-    title: "Eveningstar AI Research Workflow",
-    slug: "eveningstar-ai-research-workflow",
-    date: "2026-05-19",
-    category: "Eveningstar AI",
-    symbols: ["Book"],
-    readTime: "4 min read",
-    summary:
-      "This methodology note describes how Eveningstar AI supports research organization, signal scoring, anomaly detection, risk synthesis, and scenario review. Final judgment remains human-reviewed.",
-    href: "/eveningstar-ai"
-  },
-  {
     title: "NVIDIA Position Memo",
     slug: "nvidia",
     date: "2026-05-19",

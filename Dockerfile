@@ -8,7 +8,6 @@ COPY about ./about
 COPY approach ./approach
 COPY positions ./positions
 COPY research ./research
-COPY eveningstar-ai ./eveningstar-ai
 COPY methodology ./methodology
 COPY legal ./legal
 

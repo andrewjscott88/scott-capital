@@ -370,7 +370,7 @@ function buildPortfolio(positionStates) {
     highPriorityCount,
     fallbackCount,
     summary:
-      `${posture}: Eveningstar AI sees a weighted base-case gap of ${round(weightedGap, 1)}% across the book with ${highPriorityCount} high-priority intelligence item${highPriorityCount === 1 ? "" : "s"}.`
+      `${posture}. The weighted base-case gap is ${round(weightedGap, 1)}% across the book with ${highPriorityCount} high-priority intelligence item${highPriorityCount === 1 ? "" : "s"}.`
   };
 }
 
@@ -400,7 +400,7 @@ function buildAgents(quotes, positionStates, actions, alerts) {
     {
       name: "Site intelligence",
       status: bucketName ? "complete" : "local",
-      output: bucketName ? `Published the latest Eveningstar AI read for the website to consume.` : "Generated the latest intelligence read locally without S3 publishing."
+      output: bucketName ? "Published the latest research snapshot to the website." : "Generated the latest intelligence read locally without S3 publishing."
     }
   ];
 }
@@ -428,7 +428,7 @@ async function runInternalAgents() {
     version: 1,
     generatedAt,
     cycleId: `sc-${generatedAt.replace(/[-:.TZ]/g, "").slice(0, 12)}`,
-    engine: "Eveningstar AI intelligence engine",
+    engine: "Scott Capital research",
     externalLlm: false,
     dataSource: candlesEdgeBaseUrl ? "Candles Edge preferred" : "direct feeds preferred",
     candlesEdgeConnected: Boolean(candlesEdgeBaseUrl),

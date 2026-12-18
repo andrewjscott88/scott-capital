@@ -1,7 +1,7 @@
 # Scott Capital
 
-Institutional-style public research website for `scottcapital.tech`, powered by
-Eveningstar AI market-intelligence workflows.
+Public portfolio research for `scottcapital.tech` with position memos,
+market signals, and scenario analysis.
 
 ## Architecture
 
@@ -15,7 +15,7 @@ Eveningstar AI market-intelligence workflows.
   `/research`, `/research/bitcoin`, `/research/solana`, `/research/tesla`,
   `/research/mstr`, `/research/precious-metals`,
   `/research/portfolio-exposure-cash-reserve`, `/research/nvidia`,
-  `/eveningstar-ai`, `/methodology`, `/legal`,
+  `/methodology`, `/legal`,
   `/legal/disclosures`, `/legal/privacy`, `/legal/terms`,
   `/legal/fraud-notice`, and `/legal/accessibility`.
 - Local runtime: `server.js` serves public assets and `/api/quotes`.

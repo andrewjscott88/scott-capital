@@ -6,7 +6,7 @@ Review this checklist before public releases and after major content, route, or 
 
 - [ ] Build or syntax check passes locally.
 - [ ] Homepage loads at `/` without fragile boot, warming, connecting, or loading-forever states.
-- [ ] All primary nav links work: Home, Approach, Current Book, Research, Eveningstar AI, About.
+- [ ] All primary nav links work: Home, Approach, Current Book, Research, About.
 - [ ] All footer/legal links work: Methodology, Disclosures, Privacy, Terms, Fraud Notice, Accessibility.
 - [ ] Research memo routes are reachable from the Research Archive and linked back to the archive.
 - [ ] Mobile navigation opens, closes, supports keyboard Escape, and does not create horizontal overflow.
